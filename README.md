@@ -24,6 +24,7 @@ the native widgets will get created, updated and destroyed automatically.
 
 - Win32
 - Motif (planned)
+- Macintosh (planned)
 - Web (planned)
 
 ## Sample
