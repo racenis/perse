@@ -256,6 +256,28 @@ struct TabPanelProps {
 	Property<std::string> text;
 };
 
+enum class PanelStyle {
+	NONE,
+	ETCHED,
+	SUNKEN
+};
+
+struct PanelProps {
+	Property<int> min_width;
+	Property<int> min_height;
+	
+	Property<int> max_width;
+	Property<int> max_height;
+	
+	Property<int> width;
+	Property<int> height;
+	
+	Property<int> x;
+	Property<int> y;
+	
+	Property<PanelStyle> style;
+};
+
 struct GroupPanelProps {
 	Property<int> min_width;
 	Property<int> min_height;
@@ -323,6 +345,7 @@ Widget ListBox(ListBoxProps);
 Widget TabGroup(TabGroupProps);
 Widget TabPanel(TabPanelProps);
 
+Widget Panel(PanelProps);
 Widget GroupPanel(GroupPanelProps);
 
 Widget Item(ItemProps);

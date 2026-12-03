@@ -278,6 +278,25 @@ Widget TabPanel(TabPanelProps props) {
 	return widget_class;
 }
 
+Widget Panel(PanelProps props) {
+	INIT_WIDGET(PERSE_WIDGET_PANEL)
+	
+	if (props.style.set()) {
+		int value = 0;
+		switch (props.style) {
+			case PanelStyle::NONE:		value = PERSE_ENUM_STYLE_NONE;    break;
+			case PanelStyle::ETCHED:	value = PERSE_ENUM_STYLE_ETCHED;  break;
+			case PanelStyle::SUNKEN:	value = PERSE_ENUM_STYLE_SUNKEN;  break;
+		}
+		
+		perse_property_t* p = perse_CreatePropertyInteger(value);
+		p->name = PERSE_NAME_BORDER_STYLE;
+		perse_AddProperty(widget, p);
+	}
+	
+	return widget_class;
+}
+
 Widget GroupPanel(GroupPanelProps props) {
 	INIT_WIDGET(PERSE_WIDGET_GROUP_PANEL)
 	

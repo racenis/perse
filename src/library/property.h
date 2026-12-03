@@ -19,6 +19,8 @@ typedef enum {
 	PERSE_NAME_TITLE,		// TODO: check if needed (maybe keep just TEXT)
 	PERSE_NAME_TEXT,
 	
+	PERSE_NAME_BORDER_STYLE,
+	
 	PERSE_NAME_ENABLED,
 	
 	PERSE_NAME_CALLBACK,
@@ -28,6 +30,12 @@ typedef enum {
 	PERSE_NAME_ON_CHANGE,
 	PERSE_NAME_ON_RESIZE,
 } perse_name_t;
+
+enum {
+	PERSE_ENUM_STYLE_NONE = 0,	//< no border for panels
+	PERSE_ENUM_STYLE_ETCHED,	//< etched border for panels
+	PERSE_ENUM_STYLE_SUNKEN,	//< sunken border for panels
+};
 
 typedef struct perse_widget perse_widget_t;
 

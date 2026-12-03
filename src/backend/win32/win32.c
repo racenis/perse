@@ -50,9 +50,23 @@ static perse_widget_t* window(perse_widget_t* widg) {
 	return widg;
 }
 
-// finds first ancestor widget that has a hwnd associated with it
+// returns true for types that have a hwnd and widgets can be inserted into
+static int attachable(perse_widget_t* widg) {
+	switch (widg->type) {
+		case PERSE_WIDGET_WINDOW:
+		case PERSE_WIDGET_TAB_GROUP:
+		case PERSE_WIDGET_PANEL:
+		case PERSE_WIDGET_GROUP_PANEL:
+		case PERSE_WIDGET_SCROLL_PANEL:
+			return 1;
+		default:
+			return 0;
+	}
+}
+
+// finds first ancestor widget that has a meaningful hwnd associated with it
 static perse_widget_t* parent(perse_widget_t* widg) {
-	while ((widg = widg->parent) && !widg->system);
+	while ((widg = widg->parent) && !attachable(widg));
 	return widg;
 }
 
@@ -249,7 +263,7 @@ static LRESULT CALLBACK perse_WindowProc(HWND hwnd, UINT uMsg, WPARAM wParam, LP
 
 	case WM_NOTIFY: {
 		int wmId = LOWORD(wParam);
-		int wmEvent = HIWORD(wParam);
+		int wmEvent = HIWORD(wParam); // this isn't used?? TODO: fix
 		
 		perse_widget_t* widget = LookupWidget(wmId);
 		
@@ -626,7 +640,7 @@ PERSE_API void perse_impl_BackendCreateWidget(perse_widget_t* widget) {
 		} break;
 		
 		case PERSE_WIDGET_TAB_GROUP : {			
-			perse_widget_t* w = window(widget);
+			perse_widget_t* w = parent(widget);
 			
 			HWND hwnd = CreateWindow( 
 				WC_TABCONTROL,
@@ -680,6 +694,46 @@ PERSE_API void perse_impl_BackendCreateWidget(perse_widget_t* widget) {
 			widget->system = (void*)(long long)1; // dummy value
 		} break;
 		
+		case PERSE_WIDGET_PANEL: {
+			perse_property_t* p = NULL;
+			int style_flags = 0;
+			if (p = prop(PERSE_NAME_BORDER_STYLE, widget)) {
+				if (p->type != PERSE_TYPE_INTEGER) {
+					log("ERROR WIN32:: PANEL property BORDER_STYLE not integer");
+				} else {
+					switch (p->integer) {
+						case PERSE_ENUM_STYLE_NONE:		style_flags = 0;				break;
+						case PERSE_ENUM_STYLE_ETCHED:	style_flags = SS_ETCHEDFRAME;	break;
+						case PERSE_ENUM_STYLE_SUNKEN:	style_flags = SS_SUNKEN;		break;
+						default:
+							log("ERROR WIN32:: PANEL property BORDER_STYLE invalid value '%i'", p->integer);
+					}
+					p->changed = 0;
+				}
+			}
+			
+			perse_widget_t* w = parent(widget);
+			
+			HWND hwnd = CreateWindow(
+				"STATIC",
+				"",
+				WS_CHILD | WS_VISIBLE | style_flags,
+				widget->actual_pos.x, widget->actual_pos.y,
+				widget->current_size.w, widget->current_size.h,
+				w->system,
+				(HMENU)(long long)AllocateIndex(widget),
+				(HINSTANCE)GetWindowLongPtr(w->system, GWLP_HINSTANCE), 
+				NULL
+			);
+			
+			if (hwnd == NULL) {
+				log("ERROR WIN32:: PANEL CreateWindow failed");
+				return;
+			}
+			
+			widget->system = hwnd;
+		} break;
+		
 		case PERSE_WIDGET_GROUP_PANEL: {
 			// TODO: implement
 			
@@ -718,7 +772,7 @@ PERSE_API void perse_impl_BackendCreateWidget(perse_widget_t* widget) {
 				}
 			}
 			
-			perse_widget_t* w = window(widget);
+			perse_widget_t* w = parent(widget);
 			
 			HWND hwnd = CreateWindow( 
 				"BUTTON",
@@ -759,7 +813,7 @@ PERSE_API void perse_impl_BackendCreateWidget(perse_widget_t* widget) {
 			
 		} break;
 		case PERSE_WIDGET_LIST_BOX: {			
-			perse_widget_t* w = window(widget);
+			perse_widget_t* w = parent(widget);
 			
 			HWND hwnd = CreateWindowEx(
 				WS_EX_CLIENTEDGE,
@@ -801,7 +855,7 @@ PERSE_API void perse_impl_BackendCreateWidget(perse_widget_t* widget) {
 				}
 			}
 			
-			perse_widget_t* w = window(widget);
+			perse_widget_t* w = parent(widget);
 			
 			HWND hwnd = CreateWindowEx( 
 				WS_EX_CLIENTEDGE,
@@ -834,17 +888,17 @@ PERSE_API void perse_impl_BackendCreateWidget(perse_widget_t* widget) {
 		
 		case PERSE_WIDGET_LABEL: {
 			perse_property_t* p = NULL;
-			const char* title = "libperse button";
+			const char* title = "libperse label";
 			if (p = prop(PERSE_NAME_TEXT, widget)) {
 				if (p->type != PERSE_TYPE_STRING) {
-					log("ERROR WIN32:: TEXT_BUTTON property TITLE not string");
+					log("ERROR WIN32:: LABEL property TITLE not string");
 				} else {
 					title = p->string;
 					p->changed = 0;
 				}
 			}
 			
-			perse_widget_t* w = window(widget);
+			perse_widget_t* w = parent(widget);
 			
 			HWND hwnd = CreateWindow( 
 				"STATIC",
@@ -987,6 +1041,7 @@ PERSE_API void perse_impl_BackendDestroyWidget(perse_widget_t* widget) {
 		
 		case PERSE_WIDGET_TAB_GROUP:
 		
+		case PERSE_WIDGET_PANEL:
 		case PERSE_WIDGET_GROUP_PANEL:
 		case PERSE_WIDGET_SCROLL_PANEL:
 		
@@ -1136,6 +1191,9 @@ PERSE_API void perse_impl_BackendSetProperty(perse_widget_t* widget, perse_prope
 		
 		} break;
 		
+		case PERSE_WIDGET_PANEL: {
+			log("ERROR WIN32:: PANEL cannot change properties after creation!");
+		} break;
 		case PERSE_WIDGET_GROUP_PANEL:
 		case PERSE_WIDGET_SCROLL_PANEL:
 			break;
@@ -1214,6 +1272,7 @@ PERSE_API void perse_impl_BackendSetSizePos(perse_widget_t* widget) {
 		
 		
 		
+		case PERSE_WIDGET_PANEL:
 		case PERSE_WIDGET_GROUP_PANEL:
 		case PERSE_WIDGET_SCROLL_PANEL:
 		
@@ -1222,6 +1281,7 @@ PERSE_API void perse_impl_BackendSetSizePos(perse_widget_t* widget) {
 		case PERSE_WIDGET_TEXT_BUTTON:
 		case PERSE_WIDGET_TEXT_BOX:
 		case PERSE_WIDGET_TAB_GROUP:
+		case PERSE_WIDGET_LABEL:
 			MoveWindow(
 				widget->system, 
 				widget->actual_pos.x, widget->actual_pos.y,
