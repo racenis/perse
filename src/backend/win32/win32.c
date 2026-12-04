@@ -758,12 +758,42 @@ PERSE_API void perse_impl_BackendCreateWidget(perse_widget_t* widget) {
 		} break;
 		
 		case PERSE_WIDGET_GROUP_PANEL: {
-			// TODO: implement
+			perse_property_t* p = NULL;
+			const char* text = "libperse group panel";
+			if (p = prop(PERSE_NAME_TEXT, widget)) {
+				if (p->type != PERSE_TYPE_STRING) {
+					log("ERROR WIN32:: GROU_PANEL property TEXT not string");
+				} else {
+					text = p->string;
+					p->changed = 0;
+				}
+			}
 			
-			/*
-				needs property label to put on top
-			*/
+			int position_x = widget->actual_pos.x;
+			int position_y = widget->actual_pos.y;
+			perse_widget_t* w = parent_offset(widget, &position_x, &position_y);
 			
+			HWND hwnd = CreateWindow( 
+				"BUTTON",
+				text,
+				WS_VISIBLE | WS_CHILD | BS_GROUPBOX,
+				position_x, position_y,
+				widget->current_size.w, widget->current_size.h,
+				w->system,
+				(HMENU)(long long)AllocateIndex(widget),
+				(HINSTANCE)GetWindowLongPtr(w->system, GWLP_HINSTANCE), 
+				NULL
+			);
+			
+			if (hwnd == NULL) {
+				log("ERROR WIN32:: TEXT_BUTTON CreateWindow failed");
+				return;
+			}
+
+			HFONT font = (HFONT)GetStockObject(DEFAULT_GUI_FONT);
+			SendMessage(hwnd, WM_SETFONT, (WPARAM)font, TRUE);
+			
+			widget->system = hwnd;
 		} break;
 		case PERSE_WIDGET_SCROLL_PANEL: {
 			// TODO: implement
@@ -1226,6 +1256,10 @@ PERSE_API void perse_impl_BackendSetProperty(perse_widget_t* widget, perse_prope
 			log("ERROR WIN32:: PANEL cannot change properties after creation!");
 		} break;
 		case PERSE_WIDGET_GROUP_PANEL:
+			if (p->name == PERSE_NAME_TEXT && p->type == PERSE_TYPE_STRING) {
+				SetWindowText(widget->system,  p->string);
+			}
+			break;
 		case PERSE_WIDGET_SCROLL_PANEL:
 			break;
 		

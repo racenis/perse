@@ -300,6 +300,8 @@ Widget Panel(PanelProps props) {
 Widget GroupPanel(GroupPanelProps props) {
 	INIT_WIDGET(PERSE_WIDGET_GROUP_PANEL)
 	
+	add_prop(widget, PERSE_NAME_TEXT, props.text);
+	
 	return widget_class;
 }
 
