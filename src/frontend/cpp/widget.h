@@ -294,6 +294,20 @@ struct GroupPanelProps {
 	Property<std::string> text;
 };
 
+struct ScrollPanelProps {
+	Property<int> min_width;
+	Property<int> min_height;
+	
+	Property<int> max_width;
+	Property<int> max_height;
+	
+	Property<int> width;
+	Property<int> height;
+	
+	Property<int> x;
+	Property<int> y;
+};
+
 
 struct ItemProps {
 	Property<std::string> title;
@@ -347,6 +361,7 @@ Widget TabPanel(TabPanelProps);
 
 Widget Panel(PanelProps);
 Widget GroupPanel(GroupPanelProps);
+Widget ScrollPanel(ScrollPanelProps);
 
 Widget Item(ItemProps);
 

@@ -305,6 +305,11 @@ Widget GroupPanel(GroupPanelProps props) {
 	return widget_class;
 }
 
+Widget ScrollPanel(ScrollPanelProps props) {
+	INIT_WIDGET(PERSE_WIDGET_SCROLL_PANEL)
+	
+	return widget_class;
+}
 
 Widget Item(ItemProps props) {
 	Property<int> d;
