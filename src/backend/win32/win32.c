@@ -1288,6 +1288,17 @@ PERSE_API void perse_impl_BackendDestroyWidget(perse_widget_t* widget) {
 		case PERSE_WIDGET_TAB_PANEL:
 			// doesn't have a win32 control attached
 			break;
+			
+		case PERSE_WIDGET_SCROLL_PANEL:
+			FreeIndex(((scroll_panel_data_t*)widget->data)->index);
+			free(widget->data);
+			
+			DestroyWindow(widget->system);
+			
+			widget->system = NULL;
+			widget->data = NULL;
+			
+			break;
 		
 		case PERSE_WIDGET_WINDOW:
 		case PERSE_WIDGET_MENU_BAR:
@@ -1298,7 +1309,6 @@ PERSE_API void perse_impl_BackendDestroyWidget(perse_widget_t* widget) {
 		
 		case PERSE_WIDGET_PANEL:
 		case PERSE_WIDGET_GROUP_PANEL:
-		case PERSE_WIDGET_SCROLL_PANEL:
 		
 		case PERSE_WIDGET_ARROW_BUTTON:
 		case PERSE_WIDGET_TEXT_BUTTON:
@@ -1321,8 +1331,14 @@ PERSE_API void perse_impl_BackendDestroyWidget(perse_widget_t* widget) {
 		case PERSE_WIDGET_TREE_VIEW:
 		default:
 			if (!widget->system) log("ERROR WIN32:: widg t %i no system??\n", widget->type);
+			if (!widget->data) log("ERROR WIN32:: widg t %i no data??\n", widget->type);
+			
+			FreeIndex((long long)widget->data);
 			DestroyWindow(widget->system);
+			
 			widget->system = NULL;
+			widget->data = NULL;
+			
 			break;
 	}
 }
