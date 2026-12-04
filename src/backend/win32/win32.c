@@ -56,7 +56,7 @@ static int attachable(perse_widget_t* widg) {
 		case PERSE_WIDGET_WINDOW:
 		case PERSE_WIDGET_TAB_GROUP:
 		case PERSE_WIDGET_PANEL:
-		case PERSE_WIDGET_GROUP_PANEL:
+		//case PERSE_WIDGET_GROUP_PANEL:
 		case PERSE_WIDGET_SCROLL_PANEL:
 			return 1;
 		default:
@@ -68,6 +68,25 @@ static int attachable(perse_widget_t* widg) {
 static perse_widget_t* parent(perse_widget_t* widg) {
 	while ((widg = widg->parent) && !attachable(widg));
 	return widg;
+}
+
+// same as parent(), but takes 
+static perse_widget_t* parent_offset(perse_widget_t* widg, int* x, int* y) {
+	while (widg = widg->parent) {
+		switch (widg->type) {
+			case PERSE_WIDGET_WINDOW:
+			case PERSE_WIDGET_TAB_GROUP:
+			case PERSE_WIDGET_PANEL:
+			case PERSE_WIDGET_SCROLL_PANEL:
+				return widg;
+			case PERSE_WIDGET_GROUP_PANEL:
+				*x += widg->actual_pos.x;
+				*y += widg->actual_pos.y;
+			default: continue;
+		}
+	}
+	
+	return NULL;
 }
 
 // finds if there exists an ancestor of a type
@@ -640,13 +659,15 @@ PERSE_API void perse_impl_BackendCreateWidget(perse_widget_t* widget) {
 		} break;
 		
 		case PERSE_WIDGET_TAB_GROUP : {			
-			perse_widget_t* w = parent(widget);
+			int position_x = widget->actual_pos.x;
+			int position_y = widget->actual_pos.y;
+			perse_widget_t* w = parent_offset(widget, &position_x, &position_y);
 			
 			HWND hwnd = CreateWindow( 
 				WC_TABCONTROL,
 				NULL,
 				WS_CHILD | WS_VISIBLE | WS_CLIPSIBLINGS,
-				widget->actual_pos.x, widget->actual_pos.y,
+				position_x, position_y,
 				widget->current_size.w, widget->current_size.h,
 				w->system,
 				(HMENU)(long long)AllocateIndex(widget),
@@ -712,13 +733,15 @@ PERSE_API void perse_impl_BackendCreateWidget(perse_widget_t* widget) {
 				}
 			}
 			
-			perse_widget_t* w = parent(widget);
+			int position_x = widget->actual_pos.x;
+			int position_y = widget->actual_pos.y;
+			perse_widget_t* w = parent_offset(widget, &position_x, &position_y);
 			
 			HWND hwnd = CreateWindow(
 				"STATIC",
 				"",
 				WS_CHILD | WS_VISIBLE | style_flags,
-				widget->actual_pos.x, widget->actual_pos.y,
+				position_x, position_y,
 				widget->current_size.w, widget->current_size.h,
 				w->system,
 				(HMENU)(long long)AllocateIndex(widget),
@@ -765,20 +788,22 @@ PERSE_API void perse_impl_BackendCreateWidget(perse_widget_t* widget) {
 			const char* title = "libperse button";
 			if (p = prop(PERSE_NAME_TEXT, widget)) {
 				if (p->type != PERSE_TYPE_STRING) {
-					log("ERROR WIN32:: TEXT_BUTTON property TITLE not string");
+					log("ERROR WIN32:: TEXT_BUTTON property TEXT not string");
 				} else {
 					title = p->string;
 					p->changed = 0;
 				}
 			}
 			
-			perse_widget_t* w = parent(widget);
+			int position_x = widget->actual_pos.x;
+			int position_y = widget->actual_pos.y;
+			perse_widget_t* w = parent_offset(widget, &position_x, &position_y);
 			
 			HWND hwnd = CreateWindow( 
 				"BUTTON",
 				title,
 				WS_TABSTOP | WS_VISIBLE | WS_CHILD | BS_PUSHBUTTON,
-				widget->actual_pos.x, widget->actual_pos.y,
+				position_x, position_y,
 				widget->current_size.w, widget->current_size.h,
 				w->system,
 				(HMENU)(long long)AllocateIndex(widget),
@@ -813,14 +838,16 @@ PERSE_API void perse_impl_BackendCreateWidget(perse_widget_t* widget) {
 			
 		} break;
 		case PERSE_WIDGET_LIST_BOX: {			
-			perse_widget_t* w = parent(widget);
+			int position_x = widget->actual_pos.x;
+			int position_y = widget->actual_pos.y;
+			perse_widget_t* w = parent_offset(widget, &position_x, &position_y);
 			
 			HWND hwnd = CreateWindowEx(
 				WS_EX_CLIENTEDGE,
 				"LISTBOX",
 				"",
 				WS_CHILD | WS_VISIBLE | WS_VSCROLL | LBS_NOTIFY,
-				widget->actual_pos.x, widget->actual_pos.y,
+				position_x, position_y,
 				widget->current_size.w, widget->current_size.h,
 				w->system,
 				(HMENU)(long long)AllocateIndex(widget),
@@ -855,14 +882,16 @@ PERSE_API void perse_impl_BackendCreateWidget(perse_widget_t* widget) {
 				}
 			}
 			
-			perse_widget_t* w = parent(widget);
+			int position_x = widget->actual_pos.x;
+			int position_y = widget->actual_pos.y;
+			perse_widget_t* w = parent_offset(widget, &position_x, &position_y);
 			
 			HWND hwnd = CreateWindowEx( 
 				WS_EX_CLIENTEDGE,
 				"EDIT",
 				text,
 				WS_CHILD | WS_VISIBLE | WS_BORDER | ES_AUTOHSCROLL,
-				widget->actual_pos.x, widget->actual_pos.y,
+				position_x, position_y,
 				widget->current_size.w, widget->current_size.h,
 				w->system,
 				(HMENU)(long long)AllocateIndex(widget),
@@ -898,13 +927,15 @@ PERSE_API void perse_impl_BackendCreateWidget(perse_widget_t* widget) {
 				}
 			}
 			
-			perse_widget_t* w = parent(widget);
+			int position_x = widget->actual_pos.x;
+			int position_y = widget->actual_pos.y;
+			perse_widget_t* w = parent_offset(widget, &position_x, &position_y);
 			
 			HWND hwnd = CreateWindow( 
 				"STATIC",
 				title,
 				WS_CHILD | WS_VISIBLE,
-				widget->actual_pos.x, widget->actual_pos.y,
+				position_x, position_y,
 				widget->current_size.w, widget->current_size.h,
 				w->system,
 				(HMENU)(long long)AllocateIndex(widget),
@@ -1281,14 +1312,18 @@ PERSE_API void perse_impl_BackendSetSizePos(perse_widget_t* widget) {
 		case PERSE_WIDGET_TEXT_BUTTON:
 		case PERSE_WIDGET_TEXT_BOX:
 		case PERSE_WIDGET_TAB_GROUP:
-		case PERSE_WIDGET_LABEL:
+		case PERSE_WIDGET_LABEL: {
+			int position_x = widget->actual_pos.x;
+			int position_y = widget->actual_pos.y;
+			parent_offset(widget, &position_x, &position_y);
+			
 			MoveWindow(
 				widget->system, 
-				widget->actual_pos.x, widget->actual_pos.y,
+				position_x, position_y,
 				widget->current_size.w, widget->current_size.h,
 				TRUE
 			);
-			break;
+		} break;
 		case PERSE_WIDGET_IMAGE_BUTTON:
 		case PERSE_WIDGET_COMBO_BOX:
 		
