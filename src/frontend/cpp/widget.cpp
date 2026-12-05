@@ -190,6 +190,22 @@ static void add_prop(perse_widget* widget, perse_name_t name,
 Widget ArrowButton(ArrowButtonProps props) {
 	INIT_WIDGET(PERSE_WIDGET_ARROW_BUTTON)
 	
+	if (props.dir.set()) {
+		int value = 0;
+		switch (props.dir) {
+			case Direction::UP:		value = PERSE_ENUM_STYLE_UP;	break;
+			case Direction::DOWN:	value = PERSE_ENUM_STYLE_DOWN;	break;
+			case Direction::LEFT:	value = PERSE_ENUM_STYLE_LEFT;	break;
+			case Direction::RIGHT:	value = PERSE_ENUM_STYLE_RIGHT;	break;
+		}
+		
+		perse_property_t* p = perse_CreatePropertyInteger(value);
+		p->name = PERSE_NAME_DIRECTION_STYLE;
+		perse_AddProperty(widget, p);
+	}
+	
+	add_prop(widget, PERSE_NAME_ON_CLICK, props.onclick);
+	
 	return widget_class;
 }
 
@@ -222,6 +238,10 @@ Widget TextField(TextFieldProps props) {
 Widget TextArea(TextAreaProps props) {
 	INIT_WIDGET(PERSE_WIDGET_TEXT_AREA)
 	
+	add_prop(widget, PERSE_NAME_TEXT, props.text);
+	add_prop(widget, PERSE_NAME_ON_CHANGE, props.onchange);
+	add_prop(widget, PERSE_NAME_ON_SUBMIT, props.onsubmit);
+	
 	return widget_class;
 }
 
@@ -235,17 +255,30 @@ Widget Label(LabelProps props) {
 Widget CheckBox(CheckBoxProps props) {
 	INIT_WIDGET(PERSE_WIDGET_CHECK_BOX)
 	
+	add_prop(widget, PERSE_NAME_TEXT, props.text);
+	add_prop(widget, PERSE_NAME_SELECTED, props.selected);
+	add_prop(widget, PERSE_NAME_ON_CLICK, props.onclick);
+	
 	return widget_class;
 }
 
 Widget RadioButton(RadioButtonProps props) {
 	INIT_WIDGET(PERSE_WIDGET_RADIO_BUTTON)
 	
+	add_prop(widget, PERSE_NAME_TEXT, props.text);
+	add_prop(widget, PERSE_NAME_SELECTED, props.selected);
+	add_prop(widget, PERSE_NAME_ON_CLICK, props.onclick);
+	
 	return widget_class;
 }
 
 Widget ComboBox(ComboBoxProps props) {
 	INIT_WIDGET(PERSE_WIDGET_COMBO_BOX)
+	
+	add_prop(widget, PERSE_NAME_TEXT, props.text);
+	add_prop(widget, PERSE_NAME_ALLOW_EDIT, props.editable);
+	add_prop(widget, PERSE_NAME_ON_CHANGE, props.onchange);
+	add_prop(widget, PERSE_NAME_ON_SUBMIT, props.onsubmit);
 	
 	return widget_class;
 }
@@ -278,12 +311,38 @@ Widget TabPanel(TabPanelProps props) {
 	return widget_class;
 }
 
-Widget GroupPanel(GroupPanelProps props) {
-	INIT_WIDGET(PERSE_WIDGET_GROUP_PANEL)
+Widget Panel(PanelProps props) {
+	INIT_WIDGET(PERSE_WIDGET_PANEL)
+	
+	if (props.style.set()) {
+		int value = 0;
+		switch (props.style) {
+			case PanelStyle::NONE:		value = PERSE_ENUM_STYLE_NONE;    break;
+			case PanelStyle::ETCHED:	value = PERSE_ENUM_STYLE_ETCHED;  break;
+			case PanelStyle::SUNKEN:	value = PERSE_ENUM_STYLE_SUNKEN;  break;
+		}
+		
+		perse_property_t* p = perse_CreatePropertyInteger(value);
+		p->name = PERSE_NAME_BORDER_STYLE;
+		perse_AddProperty(widget, p);
+	}
 	
 	return widget_class;
 }
 
+Widget GroupPanel(GroupPanelProps props) {
+	INIT_WIDGET(PERSE_WIDGET_GROUP_PANEL)
+	
+	add_prop(widget, PERSE_NAME_TEXT, props.text);
+	
+	return widget_class;
+}
+
+Widget ScrollPanel(ScrollPanelProps props) {
+	INIT_WIDGET(PERSE_WIDGET_SCROLL_PANEL)
+	
+	return widget_class;
+}
 
 Widget Item(ItemProps props) {
 	Property<int> d;
@@ -295,6 +354,7 @@ Widget Item(ItemProps props) {
 	widget->type = PERSE_WIDGET_ITEM;
 	
 	add_prop(widget, PERSE_NAME_TITLE, props.title);
+	add_prop(widget, PERSE_NAME_TEXT, props.text);
 	add_prop(widget, PERSE_NAME_ON_CLICK, props.onclick);
 	
 	// we'll also add icons, etc. later
@@ -338,6 +398,15 @@ Widget HorizontalLayout(AbsoluteLayoutProps props) {
 }
 Widget VerticalLayout(AbsoluteLayoutProps props) {
 	INIT_WIDGET(PERSE_WIDGET_VERTICAL_LAYOUT)
+	return widget_class;
+}
+
+Widget ProgressBar(ProgressBarProps props) {
+	INIT_WIDGET(PERSE_WIDGET_PROGRESS_BAR)
+	
+	add_prop(widget, PERSE_NAME_RANGE, props.range);
+	add_prop(widget, PERSE_NAME_PROGRESS, props.progress);
+	
 	return widget_class;
 }
 

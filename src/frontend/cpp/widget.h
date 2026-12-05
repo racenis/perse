@@ -59,8 +59,6 @@ struct ArrowButtonProps {
 	
 	Property<Direction> dir;
 	
-	Property<std::string> text;
-	Property<bool> enabled;
 	Property<OnClickCallback> onclick;
 };
 
@@ -143,8 +141,8 @@ struct TextAreaProps {
 	Property<bool> enabled;
 	Property<bool> readonly;
 	
-	Property<OnClickCallback> onchange;
-	Property<OnClickCallback> onsubmit;
+	Property<OnChangeStringCallback> onchange;
+	Property<OnSubmitCallback> onsubmit;
 };
 
 struct LabelProps {
@@ -177,8 +175,9 @@ struct CheckBoxProps {
 	Property<int> y;
 	
 	Property<std::string> text;
-	Property<bool> value;
-	Property<bool> enabled;
+	
+	Property<bool> selected;
+	
 	Property<OnClickCallback> onclick;
 };
 
@@ -196,10 +195,9 @@ struct RadioButtonProps {
 	Property<int> y;
 	
 	Property<std::string> text;
-	Property<bool> value;
-	Property<bool> enabled;
-	Property<int> index;
-	Property<int> group;
+	
+	Property<bool> selected;
+	
 	Property<OnClickCallback> onclick;
 };
 
@@ -216,9 +214,12 @@ struct ComboBoxProps {
 	Property<int> x;
 	Property<int> y;
 	
-	Property<std::vector<std::string>> items;
-	Property<std::vector<void*>> value;
-	Property<std::vector<OnClickCallback>> onselect;
+	Property<std::string> text;
+	
+	Property<bool> editable;
+	
+	Property<OnChangeStringCallback> onchange;
+	Property<OnSubmitCallback> onsubmit;
 };
 
 struct ListBoxProps {
@@ -256,6 +257,28 @@ struct TabPanelProps {
 	Property<std::string> text;
 };
 
+enum class PanelStyle {
+	NONE,
+	ETCHED,
+	SUNKEN
+};
+
+struct PanelProps {
+	Property<int> min_width;
+	Property<int> min_height;
+	
+	Property<int> max_width;
+	Property<int> max_height;
+	
+	Property<int> width;
+	Property<int> height;
+	
+	Property<int> x;
+	Property<int> y;
+	
+	Property<PanelStyle> style;
+};
+
 struct GroupPanelProps {
 	Property<int> min_width;
 	Property<int> min_height;
@@ -272,9 +295,24 @@ struct GroupPanelProps {
 	Property<std::string> text;
 };
 
+struct ScrollPanelProps {
+	Property<int> min_width;
+	Property<int> min_height;
+	
+	Property<int> max_width;
+	Property<int> max_height;
+	
+	Property<int> width;
+	Property<int> height;
+	
+	Property<int> x;
+	Property<int> y;
+};
+
 
 struct ItemProps {
 	Property<std::string> title;
+	Property<std::string> text;
 	
 	Property<int> width;
 	
@@ -297,6 +335,22 @@ struct AbsoluteLayoutProps {
 };
 
 
+struct ProgressBarProps {
+	Property<int> min_width;
+	Property<int> min_height;
+	
+	Property<int> max_width;
+	Property<int> max_height;
+	
+	Property<int> width;
+	Property<int> height;
+	
+	Property<int> x;
+	Property<int> y;
+	
+	Property<int> range;
+	Property<int> progress;
+};
 
 
 struct WindowProps {
@@ -323,7 +377,9 @@ Widget ListBox(ListBoxProps);
 Widget TabGroup(TabGroupProps);
 Widget TabPanel(TabPanelProps);
 
+Widget Panel(PanelProps);
 Widget GroupPanel(GroupPanelProps);
+Widget ScrollPanel(ScrollPanelProps);
 
 Widget Item(ItemProps);
 
@@ -333,6 +389,8 @@ Widget StatusBar(ItemProps);
 Widget AbsoluteLayout(AbsoluteLayoutProps);
 Widget HorizontalLayout(AbsoluteLayoutProps);
 Widget VerticalLayout(AbsoluteLayoutProps);
+
+Widget ProgressBar(ProgressBarProps);
 
 Widget Window(WindowProps);
 
