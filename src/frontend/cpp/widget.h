@@ -216,9 +216,12 @@ struct ComboBoxProps {
 	Property<int> x;
 	Property<int> y;
 	
-	Property<std::vector<std::string>> items;
-	Property<std::vector<void*>> value;
-	Property<std::vector<OnClickCallback>> onselect;
+	Property<std::string> text;
+	
+	Property<bool> editable;
+	
+	Property<OnChangeStringCallback> onchange;
+	Property<OnSubmitCallback> onsubmit;
 };
 
 struct ListBoxProps {
@@ -311,6 +314,7 @@ struct ScrollPanelProps {
 
 struct ItemProps {
 	Property<std::string> title;
+	Property<std::string> text;
 	
 	Property<int> width;
 	

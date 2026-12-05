@@ -356,20 +356,14 @@ static LRESULT CALLBACK perse_WindowProc(HWND hwnd, UINT uMsg, WPARAM wParam, LP
 			case PERSE_WIDGET_LIST_BOX:
 			switch (wmEvent) {
 				case LBN_SELCHANGE: {
-					
 					int index = SendMessage(widget->system, LB_GETCURSEL, 0, 0);
-					
 					
 					perse_property_t* p = prop(PERSE_NAME_ON_CLICK, widget);
 					if (p && p->type != PERSE_TYPE_CALLBACK) {
 						log("ERROR WIN32:: perse_WindowProc listbox on click wrong type\n");
-					} else if (p) {
-						// TODO: implement
-						//p->callback(widget);
-						// actually we could call the callback on the LIST with
-						// the widget parameter being the ITEM...
-						// buut then we need to make up a new name for the
-						// callback property!
+						break;
+					} else if(p) {
+						p->callback(widget, NULL);
 					}
 					
 					if (index < 0) break;
@@ -384,6 +378,50 @@ static LRESULT CALLBACK perse_WindowProc(HWND hwnd, UINT uMsg, WPARAM wParam, LP
 					}
 				
 				} break;
+			} break;
+			
+			// combobox events
+			case PERSE_WIDGET_COMBO_BOX:
+			switch (wmEvent) {
+				case CBN_SELCHANGE: {
+					int index = SendMessage(widget->system, CB_GETCURSEL, 0, 0);
+					
+					perse_property_t* p = prop(PERSE_NAME_ON_CLICK, widget);
+					if (p && p->type != PERSE_TYPE_CALLBACK) {
+						log("ERROR WIN32:: perse_WindowProc combobox on click wrong type\n");
+						break;
+					} else if (p) {
+						p->callback(widget, NULL);
+					}
+					
+					if (index < 0) break;
+					
+					perse_widget_t* child = child_from_index(widget, index);
+					
+					p = prop(PERSE_NAME_ON_CLICK, child);
+					if (p && p->type != PERSE_TYPE_CALLBACK) {
+						log("ERROR WIN32:: perse_WindowProc combobox on click wrong type\n");
+					} else if (p) {
+						p->callback(child, NULL);
+					}
+				
+				} break;
+				
+				case CBN_EDITCHANGE: {
+					char text_string[256];
+						GetWindowText(widget->system, text_string, sizeof(text_string));
+						perse_property_t* text = perse_CreatePropertyString(text_string);
+						
+						perse_property_t* p = prop(PERSE_NAME_ON_CHANGE, widget);
+						if (p && p->type != PERSE_TYPE_CALLBACK) {
+							log("ERROR WIN32:: perse_WindowProc COMBO_BOX ON_CHANGE wrong type\n");
+						} else if (p) {
+							p->callback(widget, text);
+						}
+						
+						perse_DestroyProperty(text);
+				} break;
+				
 			} break;
 			
 			// textbox events
@@ -741,6 +779,44 @@ PERSE_API void perse_impl_BackendCreateWidget(perse_widget_t* widget) {
 				// system needs to be set to non-null
 				widget->system = (void*)(long long)index + 1;
 			} break;
+			
+			case PERSE_WIDGET_COMBO_BOX: {
+				perse_property_t* p = NULL;
+				
+				const char* text = "combo box item";
+				if (p = prop(PERSE_NAME_TEXT, widget)) {
+					if (p->type != PERSE_TYPE_STRING) {
+						log("ERROR WIN32:: WIDGET_ITEM property TEXT not string\n");
+					} else {
+						text = p->string;
+						p->changed = 0;
+					}
+				}
+				
+				const char* parent_text = NULL;
+				if (p = prop(PERSE_NAME_TEXT, widget->parent)) {
+					if (p->type != PERSE_TYPE_STRING) {
+						log("ERROR WIN32:: WIDGET_ITEM parent property TEXT not string\n");
+					} else {
+						parent_text = p->string;
+					}
+				}
+				
+				log("inserting tha item!! it's: %s\n", text);
+				
+				void* combobox = widget->parent->system;
+				int index = index_in_parent(widget);
+				
+				int insert = SendMessage(combobox, CB_INSERTSTRING, (WPARAM)index, (LPARAM)text);
+				SendMessage(combobox, CB_SETITEMDATA, insert, (LPARAM)widget);
+				
+				if (parent_text && strcmp(parent_text, text) == 0) {
+					SendMessage(combobox, CB_SETCURSEL, index, 0);
+				}
+				
+				// system needs to be set to non-null
+				widget->system = (void*)(long long)index + 1;
+			} break;
 
 			case PERSE_WIDGET_STATUS_BAR: {
 				perse_property_t* p = NULL;
@@ -1053,11 +1129,62 @@ PERSE_API void perse_impl_BackendCreateWidget(perse_widget_t* widget) {
 			
 		} break;
 		case PERSE_WIDGET_COMBO_BOX: {
-			// TODO: implement
+			int position_x = widget->actual_pos.x;
+			int position_y = widget->actual_pos.y;
+			perse_widget_t* w = parent_offset(widget, &position_x, &position_y);
 			
-			/*
+			perse_property_t* p = NULL;
+			int editable = 0;
+			if (p = prop(PERSE_NAME_ALLOW_EDIT, widget)) {
+				if (p->type != PERSE_TYPE_BOOLEAN) {
+					log("ERROR WIN32:: COMBO_BOX property ALLOW_EDIT not boolean\n");
+				} else {
+					editable = p->boolean;
+					p->changed = 0;
+				}
+			}
 			
-			*/
+			const char* text = "libperse combo box";
+			if (p = prop(PERSE_NAME_TEXT, widget)) {
+				if (p->type != PERSE_TYPE_STRING) {
+					log("ERROR WIN32:: COMBO_BOX property TEXT not string\n");
+				} else {
+					text = p->string;
+					p->changed = 0;
+				}
+			}
+			
+			// the widget height includes the size of the dropdown menu, so
+			// we'll increase it just in case the user has incorrectly assumed
+			// that the height is of the widget itself
+			int height = widget->current_size.h;
+			if (height < 48) height += 48;
+			
+			HWND hwnd = CreateWindow(
+				WC_COMBOBOX,
+				"",
+				(editable ? CBS_DROPDOWN : CBS_DROPDOWNLIST) | CBS_HASSTRINGS | WS_CHILD | WS_OVERLAPPED | WS_VISIBLE,
+				position_x, position_y,
+				widget->current_size.w, height,
+				w->system,
+				(HMENU)(long long)AllocateIndex(widget),
+				(HINSTANCE)GetWindowLongPtr(w->system, GWLP_HINSTANCE), 
+				NULL
+			);
+			
+			if (hwnd == NULL) {
+				log("ERROR WIN32:: COMBO_BOX CreateWindow failed\n");
+				return;
+			}
+			
+			if (editable) {
+				SetWindowText(hwnd, text);
+			}
+			
+			widget->system = hwnd;
+			
+			HFONT font = (HFONT)GetStockObject(DEFAULT_GUI_FONT);
+			SendMessage(hwnd, WM_SETFONT, (WPARAM)font, TRUE);
 			
 		} break;
 		case PERSE_WIDGET_LIST_BOX: {			
@@ -1278,6 +1405,24 @@ PERSE_API void perse_impl_BackendDestroyWidget(perse_widget_t* widget) {
 				
 				widget->system = NULL;
 			} break;
+			
+			case PERSE_WIDGET_COMBO_BOX: {
+				void* listbox = widget->parent->system;
+					
+				int count = (int)SendMessage(listbox, CB_GETCOUNT, 0, 0);
+				if (count == CB_ERR) log("ERROR WIN32:: CB_GETCOUNT return CB_ERR\n");
+				
+				int index = -1;
+				for (int i = 0; i < count; i++) {
+					LPARAM data = SendMessage(listbox, CB_GETITEMDATA, i, 0);
+					if (data == (LPARAM)widget) {
+						SendMessage(listbox, CB_DELETESTRING, i, 0);
+						break;
+					}
+				}
+				
+				widget->system = NULL;
+			} break;
 			default:
 				log("ERROR WIN32:: item parent unsupported type '%i'\n",
 					widget->parent->type);
@@ -1300,7 +1445,19 @@ PERSE_API void perse_impl_BackendDestroyWidget(perse_widget_t* widget) {
 			break;
 		
 		case PERSE_WIDGET_WINDOW:
+			if (!widget->system) log("ERROR WIN32:: widg t %i no system??\n", widget->type);
+			if (!widget->data) log("ERROR WIN32:: widg t %i no data??\n", widget->type);
+			
+			DestroyWindow(widget->system);
+			
+			widget->system = NULL;
+			widget->data = NULL;
+			
+			break;
+		
 		case PERSE_WIDGET_MENU_BAR:
+			// TODO: implement
+			break;
 		case PERSE_WIDGET_STATUS_BAR:
 		
 		
@@ -1453,6 +1610,66 @@ PERSE_API void perse_impl_BackendSetProperty(perse_widget_t* widget, perse_prope
 				
 					break;
 			}
+			case PERSE_WIDGET_COMBO_BOX: switch (p->name) {
+				case PERSE_NAME_TEXT: {
+					perse_property_t* p = NULL;
+				
+					const char* text = "combo box item";
+					if (p = prop(PERSE_NAME_TEXT, widget)) {
+						if (p->type != PERSE_TYPE_STRING) {
+							log("ERROR WIN32:: ITEM property TEXT not string\n");
+						} else {
+							text = p->string;
+							p->changed = 0;
+						}
+					}
+					
+					void* combobox = widget->parent->system;
+					
+					int count = (int)SendMessage(combobox, CB_GETCOUNT, 0, 0);
+					if (count == CB_ERR) log("ERROR WIN32:: CB_GETCOUNT return CB_ERR\n");
+					
+					int index = -1;
+					for (int i = 0; i < count; i++) {
+						LPARAM data = SendMessage(combobox, CB_GETITEMDATA, i, 0);
+						if (data == (LPARAM)widget) {
+							index = i;
+							break;
+						}
+					}
+					
+					if (index == -1) log("ERROR WIN32:: COMBO_BOX item TEXT update not found\n");
+					
+				
+				
+				
+					//char otitle[256];
+					//SendMessage(combobox, CB_GETTEXT, (WPARAM)index, (LPARAM)otitle);
+				
+					
+					// win32 API doesn't allow changing the text of a combobox
+					// item, so we have to re-create it
+					//LRESULT selected = SendMessage(combobox, CB_GETSEL, (WPARAM)index, 0);
+
+					SendMessage(combobox, CB_DELETESTRING, (WPARAM)index, 0);
+					index = SendMessage(combobox,
+										CB_INSERTSTRING,
+										(WPARAM)index,
+										(LPARAM)text);
+					SendMessage(combobox, CB_SETITEMDATA, index, (LPARAM)widget);
+					
+					//if (selected > 0) {
+					//	SendMessage(combobox, CB_SETSEL, TRUE, index);
+					//}
+					
+					// system needs to be set to non-null
+					widget->system = (void*)(long long)index + 1;
+				} break;
+				
+				default:
+				
+					break;
+			}
 			break;
 			default:
 				log("ERROR WIN32:: item parent unsupported type '%i'\n",
@@ -1479,7 +1696,17 @@ PERSE_API void perse_impl_BackendSetProperty(perse_widget_t* widget, perse_prope
 			}
 			break;
 		case PERSE_WIDGET_IMAGE_BUTTON:
-		case PERSE_WIDGET_COMBO_BOX:
+			break;
+		case PERSE_WIDGET_COMBO_BOX: {
+			if (p->name == PERSE_NAME_ALLOW_EDIT) {
+				log("ERROR WIN32:: cannot allow change of editable to combobox after init\n");
+			}
+			if (p->name == PERSE_NAME_TEXT && p->type == PERSE_TYPE_STRING) {
+				if (!SendMessage(widget->system, CB_SELECTSTRING, (WPARAM)-1, (LPARAM)p->string)) {
+					SetWindowText(widget->system, p->string);
+				}
+			}
+		} break;
 		
 		case PERSE_WIDGET_TEXT_BOX: {
 			if (p->name == PERSE_NAME_TEXT && p->type == PERSE_TYPE_STRING) {

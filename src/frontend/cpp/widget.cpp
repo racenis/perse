@@ -235,6 +235,8 @@ Widget Label(LabelProps props) {
 Widget CheckBox(CheckBoxProps props) {
 	INIT_WIDGET(PERSE_WIDGET_CHECK_BOX)
 	
+	add_prop(widget, PERSE_NAME_TEXT, props.text);
+	
 	return widget_class;
 }
 
@@ -246,6 +248,11 @@ Widget RadioButton(RadioButtonProps props) {
 
 Widget ComboBox(ComboBoxProps props) {
 	INIT_WIDGET(PERSE_WIDGET_COMBO_BOX)
+	
+	add_prop(widget, PERSE_NAME_TEXT, props.text);
+	add_prop(widget, PERSE_NAME_ALLOW_EDIT, props.editable);
+	add_prop(widget, PERSE_NAME_ON_CHANGE, props.onchange);
+	add_prop(widget, PERSE_NAME_ON_SUBMIT, props.onsubmit);
 	
 	return widget_class;
 }
@@ -321,6 +328,7 @@ Widget Item(ItemProps props) {
 	widget->type = PERSE_WIDGET_ITEM;
 	
 	add_prop(widget, PERSE_NAME_TITLE, props.title);
+	add_prop(widget, PERSE_NAME_TEXT, props.text);
 	add_prop(widget, PERSE_NAME_ON_CLICK, props.onclick);
 	
 	// we'll also add icons, etc. later
