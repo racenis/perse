@@ -338,6 +338,7 @@ static LRESULT CALLBACK perse_WindowProc(HWND hwnd, UINT uMsg, WPARAM wParam, LP
 		switch (widget->type) {
 			
 			// button events
+			case PERSE_WIDGET_ARROW_BUTTON:
 			case PERSE_WIDGET_TEXT_BUTTON:
 			switch (wmEvent) {
 				case BN_CLICKED: {
@@ -550,6 +551,49 @@ static LRESULT CALLBACK perse_WindowProc(HWND hwnd, UINT uMsg, WPARAM wParam, LP
 		}
 		
 	} break;
+	
+	case WM_DRAWITEM: {
+		LPDRAWITEMSTRUCT draw = (LPDRAWITEMSTRUCT)lParam;
+		perse_widget_t* widget = LookupWidget(draw->CtlID);
+		
+		if (widget->type != PERSE_WIDGET_ARROW_BUTTON) break;
+		
+		if (draw->CtlType != ODT_BUTTON) break;
+		
+		perse_property_t* p = NULL;
+		int style = 0;
+		if (p = prop(PERSE_NAME_DIRECTION_STYLE, widget)) {
+			if (p->type != PERSE_TYPE_INTEGER) {
+				log("ERROR WIN32:: ARROW_BUTTON property DIRECTION_STYLE not integer\n");
+			} else {
+				style = p->integer;
+				p->changed = 0;
+			}
+		}
+		
+		int style_flags = 0;
+		switch (style) {
+			case PERSE_ENUM_STYLE_UP:		style_flags = DFCS_SCROLLUP;	break;
+			case PERSE_ENUM_STYLE_DOWN:		style_flags = DFCS_SCROLLDOWN;	break;
+			case PERSE_ENUM_STYLE_LEFT:		style_flags = DFCS_SCROLLLEFT;	break;
+			case PERSE_ENUM_STYLE_RIGHT:	style_flags = DFCS_SCROLLRIGHT;	break;
+			default: return FALSE;
+		}
+		
+		if (draw->itemState & ODS_SELECTED)	style_flags |= DFCS_PUSHED;
+		if (draw->itemState & ODS_DISABLED)	style_flags |= DFCS_INACTIVE;
+		if (draw->itemState & ODS_FOCUS)	style_flags |= DFCS_HOT;
+		
+		FillRect(draw->hDC, &draw->rcItem, (HBRUSH)(COLOR_BTNFACE + 1));
+		DrawFrameControl(draw->hDC, &draw->rcItem, DFC_SCROLL, style_flags);
+		
+		if (draw->itemState & ODS_FOCUS) {
+			InflateRect(&draw->rcItem, -2, -2);
+			DrawFocusRect(draw->hDC, &draw->rcItem);
+		}
+
+		return TRUE;
+	}
 	
 	case WM_CLOSE:
 		DestroyWindow(hwnd);
@@ -1110,15 +1154,33 @@ PERSE_API void perse_impl_BackendCreateWidget(perse_widget_t* widget) {
 		} break;
 		
 		case PERSE_WIDGET_ARROW_BUTTON: {
-			// TODO: implement
+			int position_x = widget->actual_pos.x;
+			int position_y = widget->actual_pos.y;
+			perse_widget_t* w = parent_offset(widget, &position_x, &position_y);
 			
-			/*
+			HWND hwnd = CreateWindow( 
+				"BUTTON",
+				"",
+				WS_TABSTOP | WS_VISIBLE | WS_CHILD | BS_OWNERDRAW,
+				position_x, position_y,
+				widget->current_size.w, widget->current_size.h,
+				w->system,
+				(HMENU)(long long)AllocateIndex(widget),
+				(HINSTANCE)GetWindowLongPtr(w->system, GWLP_HINSTANCE), 
+				NULL
+			);
 			
-			*/
+			if (hwnd == NULL) {
+				log("ERROR WIN32:: ARROW_BUTTON CreateWindow failed\n");
+				return;
+			}
+
+			HFONT font = (HFONT)GetStockObject(DEFAULT_GUI_FONT);
+			SendMessage(hwnd, WM_SETFONT, (WPARAM)font, TRUE);
 			
+			widget->system = hwnd;
 		} break;
 		case PERSE_WIDGET_TEXT_BUTTON: {
-			
 			perse_property_t* p = NULL;
 			const char* title = "libperse button";
 			if (p = prop(PERSE_NAME_TEXT, widget)) {
@@ -1849,6 +1911,10 @@ PERSE_API void perse_impl_BackendSetProperty(perse_widget_t* widget, perse_prope
 			break;
 		
 		case PERSE_WIDGET_ARROW_BUTTON:
+			if (p->name == PERSE_NAME_DIRECTION_STYLE) {
+				InvalidateRect(widget->system, NULL, TRUE);
+			}
+			break;
 		case PERSE_WIDGET_TEXT_BUTTON:
 			if (p->name == PERSE_NAME_TEXT && p->type == PERSE_TYPE_STRING) {
 				SetWindowText(widget->system,  p->string);

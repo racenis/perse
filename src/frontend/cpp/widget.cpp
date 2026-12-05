@@ -190,6 +190,22 @@ static void add_prop(perse_widget* widget, perse_name_t name,
 Widget ArrowButton(ArrowButtonProps props) {
 	INIT_WIDGET(PERSE_WIDGET_ARROW_BUTTON)
 	
+	if (props.dir.set()) {
+		int value = 0;
+		switch (props.dir) {
+			case Direction::UP:		value = PERSE_ENUM_STYLE_UP;	break;
+			case Direction::DOWN:	value = PERSE_ENUM_STYLE_DOWN;	break;
+			case Direction::LEFT:	value = PERSE_ENUM_STYLE_LEFT;	break;
+			case Direction::RIGHT:	value = PERSE_ENUM_STYLE_RIGHT;	break;
+		}
+		
+		perse_property_t* p = perse_CreatePropertyInteger(value);
+		p->name = PERSE_NAME_DIRECTION_STYLE;
+		perse_AddProperty(widget, p);
+	}
+	
+	add_prop(widget, PERSE_NAME_ON_CLICK, props.onclick);
+	
 	return widget_class;
 }
 

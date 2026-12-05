@@ -20,6 +20,7 @@ typedef enum {
 	PERSE_NAME_TEXT,
 	
 	PERSE_NAME_BORDER_STYLE,
+	PERSE_NAME_DIRECTION_STYLE,
 	
 	PERSE_NAME_ENABLED,
 	PERSE_NAME_ALLOW_EDIT,
@@ -37,6 +38,11 @@ enum {
 	PERSE_ENUM_STYLE_NONE = 0,	//< no border for panels
 	PERSE_ENUM_STYLE_ETCHED,	//< etched border for panels
 	PERSE_ENUM_STYLE_SUNKEN,	//< sunken border for panels
+	
+	PERSE_ENUM_STYLE_UP,
+	PERSE_ENUM_STYLE_DOWN,
+	PERSE_ENUM_STYLE_LEFT,
+	PERSE_ENUM_STYLE_RIGHT,
 };
 
 typedef struct perse_widget perse_widget_t;

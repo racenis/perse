@@ -59,8 +59,6 @@ struct ArrowButtonProps {
 	
 	Property<Direction> dir;
 	
-	Property<std::string> text;
-	Property<bool> enabled;
 	Property<OnClickCallback> onclick;
 };
 
