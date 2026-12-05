@@ -222,6 +222,10 @@ Widget TextField(TextFieldProps props) {
 Widget TextArea(TextAreaProps props) {
 	INIT_WIDGET(PERSE_WIDGET_TEXT_AREA)
 	
+	add_prop(widget, PERSE_NAME_TEXT, props.text);
+	add_prop(widget, PERSE_NAME_ON_CHANGE, props.onchange);
+	add_prop(widget, PERSE_NAME_ON_SUBMIT, props.onsubmit);
+	
 	return widget_class;
 }
 

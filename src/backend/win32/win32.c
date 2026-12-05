@@ -460,6 +460,7 @@ static LRESULT CALLBACK perse_WindowProc(HWND hwnd, UINT uMsg, WPARAM wParam, LP
 			} break;
 			
 			// textbox events
+			case PERSE_WIDGET_TEXT_AREA:
 			case PERSE_WIDGET_TEXT_BOX: {
 				switch (wmEvent) {
 					case EN_CHANGE: {
@@ -1363,6 +1364,7 @@ PERSE_API void perse_impl_BackendCreateWidget(perse_widget_t* widget) {
 			
 		} break;
 		
+		case PERSE_WIDGET_TEXT_AREA:
 		case PERSE_WIDGET_TEXT_BOX: {
 			
 			log ("creating text box\n");
@@ -1382,11 +1384,19 @@ PERSE_API void perse_impl_BackendCreateWidget(perse_widget_t* widget) {
 			int position_y = widget->actual_pos.y;
 			perse_widget_t* w = parent_offset(widget, &position_x, &position_y);
 			
+			int field_flags = 0;
+			
+			if (widget->type == PERSE_WIDGET_TEXT_BOX) {
+				field_flags = ES_AUTOHSCROLL;
+			} else {
+				field_flags = ES_MULTILINE | ES_AUTOVSCROLL | WS_VSCROLL | ES_WANTRETURN;
+			}
+			
 			HWND hwnd = CreateWindowEx( 
 				WS_EX_CLIENTEDGE,
 				"EDIT",
 				text,
-				WS_CHILD | WS_VISIBLE | WS_BORDER | ES_AUTOHSCROLL,
+				WS_CHILD | WS_VISIBLE | WS_BORDER | field_flags,
 				position_x, position_y,
 				widget->current_size.w, widget->current_size.h,
 				w->system,
@@ -1400,7 +1410,9 @@ PERSE_API void perse_impl_BackendCreateWidget(perse_widget_t* widget) {
 				return;
 			}
 
-			SetWindowSubclass(hwnd, textbox_subclass_handler, 0, 0);
+			if (widget->type == PERSE_WIDGET_TEXT_BOX) {
+				SetWindowSubclass(hwnd, textbox_subclass_handler, 0, 0);
+			}
 			
 			HFONT font = (HFONT)GetStockObject(DEFAULT_GUI_FONT);
 			SendMessage(hwnd, WM_SETFONT, (WPARAM)font, TRUE);
@@ -1617,6 +1629,7 @@ PERSE_API void perse_impl_BackendDestroyWidget(perse_widget_t* widget) {
 		case PERSE_WIDGET_IMAGE_BUTTON:
 		case PERSE_WIDGET_COMBO_BOX:
 		
+		case PERSE_WIDGET_TEXT_AREA:
 		case PERSE_WIDGET_TEXT_BOX:
 		
 		case PERSE_WIDGET_LABEL:
@@ -1878,6 +1891,7 @@ PERSE_API void perse_impl_BackendSetProperty(perse_widget_t* widget, perse_prope
 			}
 		} break;
 		
+		case PERSE_WIDGET_TEXT_AREA:
 		case PERSE_WIDGET_TEXT_BOX: {
 			if (p->name == PERSE_NAME_TEXT && p->type == PERSE_TYPE_STRING) {
 				char prev_text[256];
@@ -1950,6 +1964,7 @@ PERSE_API void perse_impl_BackendSetSizePos(perse_widget_t* widget) {
 		case PERSE_WIDGET_LIST_BOX:
 		case PERSE_WIDGET_ARROW_BUTTON:
 		case PERSE_WIDGET_TEXT_BUTTON:
+		case PERSE_WIDGET_TEXT_AREA:
 		case PERSE_WIDGET_TEXT_BOX:
 		case PERSE_WIDGET_TAB_GROUP:
 		case PERSE_WIDGET_LABEL: {

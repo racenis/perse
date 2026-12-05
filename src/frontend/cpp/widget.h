@@ -143,8 +143,8 @@ struct TextAreaProps {
 	Property<bool> enabled;
 	Property<bool> readonly;
 	
-	Property<OnClickCallback> onchange;
-	Property<OnClickCallback> onsubmit;
+	Property<OnChangeStringCallback> onchange;
+	Property<OnSubmitCallback> onsubmit;
 };
 
 struct LabelProps {
