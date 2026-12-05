@@ -1559,12 +1559,53 @@ PERSE_API void perse_impl_BackendCreateWidget(perse_widget_t* widget) {
 		} break;
 		
 		case PERSE_WIDGET_PROGRESS_BAR: {
-			// TODO: implement
+			perse_property_t* p = NULL;
+			int range = 0;
+			int progress = 0;
+			if (p = prop(PERSE_NAME_RANGE, widget)) {
+				if (p->type != PERSE_TYPE_INTEGER) {
+					log("ERROR WIN32:: PROGRESS_BAR property RANGE not integer\n");
+				} else {
+					range = p->integer;
+					p->changed = 0;
+				}
+			}
+			if (p = prop(PERSE_NAME_PROGRESS, widget)) {
+				if (p->type != PERSE_TYPE_INTEGER) {
+					log("ERROR WIN32:: PROGRESS_BAR property PROGRESS not integer\n");
+				} else {
+					progress = p->integer;
+					p->changed = 0;
+				}
+			}
 			
-			/*
+			int position_x = widget->actual_pos.x;
+			int position_y = widget->actual_pos.y;
+			perse_widget_t* w = parent_offset(widget, &position_x, &position_y);
 			
-			*/
+			HWND hwnd = CreateWindowEx(
+				0,
+				PROGRESS_CLASS,
+				NULL,
+				WS_CHILD | WS_VISIBLE | PBS_SMOOTH,
+				position_x, position_y,
+				widget->current_size.w, widget->current_size.h,
+				w->system,
+				(HMENU)(long long)AllocateIndex(widget),
+				(HINSTANCE)GetWindowLongPtr(w->system, GWLP_HINSTANCE), 
+				NULL
+			);
 			
+			if (hwnd == NULL) {
+				log("ERROR WIN32:: PROGRESS_BAR CreateWindow failed\n");
+				return;
+			}
+
+			log("setting poggers %i to %i!!\n", range, progress);
+			SendMessage(hwnd, PBM_SETRANGE32, 0, range);
+			SendMessage(hwnd, PBM_SETPOS, progress, 0);
+
+			widget->system = hwnd;
 		} break;
 		case PERSE_WIDGET_PROPERTY_LIST: {
 			// TODO: implement
@@ -1982,7 +2023,14 @@ PERSE_API void perse_impl_BackendSetProperty(perse_widget_t* widget, perse_prope
 		case PERSE_WIDGET_IMAGE:
 		case PERSE_WIDGET_CANVAS:
 		
-		case PERSE_WIDGET_PROGRESS_BAR:
+		case PERSE_WIDGET_PROGRESS_BAR: {
+			if (p->name == PERSE_NAME_RANGE && p->type == PERSE_TYPE_INTEGER) {
+				SendMessage(widget->system, PBM_SETRANGE32, 0, p->integer);
+			}
+			if (p->name == PERSE_NAME_PROGRESS && p->type == PERSE_TYPE_INTEGER) {
+				SendMessage(widget->system, PBM_SETPOS, p->integer, 0);
+			}
+		} break;
 		case PERSE_WIDGET_PROPERTY_LIST:
 		
 		case PERSE_WIDGET_TREE_VIEW:

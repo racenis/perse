@@ -401,6 +401,15 @@ Widget VerticalLayout(AbsoluteLayoutProps props) {
 	return widget_class;
 }
 
+Widget ProgressBar(ProgressBarProps props) {
+	INIT_WIDGET(PERSE_WIDGET_PROGRESS_BAR)
+	
+	add_prop(widget, PERSE_NAME_RANGE, props.range);
+	add_prop(widget, PERSE_NAME_PROGRESS, props.progress);
+	
+	return widget_class;
+}
+
 void temp_resize_callback(perse_widget*, perse_property*);
 
 Widget Window(WindowProps props) {

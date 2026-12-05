@@ -335,6 +335,22 @@ struct AbsoluteLayoutProps {
 };
 
 
+struct ProgressBarProps {
+	Property<int> min_width;
+	Property<int> min_height;
+	
+	Property<int> max_width;
+	Property<int> max_height;
+	
+	Property<int> width;
+	Property<int> height;
+	
+	Property<int> x;
+	Property<int> y;
+	
+	Property<int> range;
+	Property<int> progress;
+};
 
 
 struct WindowProps {
@@ -373,6 +389,8 @@ Widget StatusBar(ItemProps);
 Widget AbsoluteLayout(AbsoluteLayoutProps);
 Widget HorizontalLayout(AbsoluteLayoutProps);
 Widget VerticalLayout(AbsoluteLayoutProps);
+
+Widget ProgressBar(ProgressBarProps);
 
 Widget Window(WindowProps);
 
