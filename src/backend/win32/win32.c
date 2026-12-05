@@ -352,6 +352,41 @@ static LRESULT CALLBACK perse_WindowProc(HWND hwnd, UINT uMsg, WPARAM wParam, LP
 				} break;
 			} break;
 			
+			// checkbox events
+			case PERSE_WIDGET_CHECK_BOX:
+			switch (wmEvent) {
+				case BN_CLICKED: {
+					perse_property_t* p = prop(PERSE_NAME_ON_CLICK, widget);
+					if (!p) {
+						log("ERROR WIN32:: perse_WindowProc button on click missing\n");
+					} else if (p->type != PERSE_TYPE_CALLBACK) {
+						log("ERROR WIN32:: perse_WindowProc button on click wrong type\n");
+					} else {
+						p->callback(widget, NULL);
+						
+						LRESULT state = SendMessage((HWND)lParam, BM_GETCHECK, 0, 0);
+						if (state == BST_CHECKED) {
+							// we could call with a bool?
+						}
+					}
+				} break;
+			} break;
+	
+			// radio button events
+			case PERSE_WIDGET_RADIO_BUTTON:
+			switch (wmEvent) {
+				case BN_CLICKED: {
+					perse_property_t* p = prop(PERSE_NAME_ON_CLICK, widget);
+					if (!p) {
+						log("ERROR WIN32:: perse_WindowProc button on click missing\n");
+					} else if (p->type != PERSE_TYPE_CALLBACK) {
+						log("ERROR WIN32:: perse_WindowProc button on click wrong type\n");
+					} else {
+						p->callback(widget, NULL);
+					}
+				} break;
+			} break;
+	
 			// listbox events
 			case PERSE_WIDGET_LIST_BOX:
 			switch (wmEvent) {
@@ -1128,6 +1163,117 @@ PERSE_API void perse_impl_BackendCreateWidget(perse_widget_t* widget) {
 			*/
 			
 		} break;
+		
+		case PERSE_WIDGET_CHECK_BOX: {
+			perse_property_t* p = NULL;
+			const char* text = "libperse checkbox";
+			if (p = prop(PERSE_NAME_TEXT, widget)) {
+				if (p->type != PERSE_TYPE_STRING) {
+					log("ERROR WIN32:: TEXT_BUTTON property TEXT not string\n");
+				} else {
+					text = p->string;
+					p->changed = 0;
+				}
+			}
+			
+			int selected = 0;
+			if (p = prop(PERSE_NAME_SELECTED, widget)) {
+				if (p->type != PERSE_TYPE_BOOLEAN) {
+					log("ERROR WIN32:: TEXT_BUTTON property SELECTED not boolean\n");
+				} else {
+					selected = p->boolean;
+					p->changed = 0;
+				}
+			}
+			
+			int position_x = widget->actual_pos.x;
+			int position_y = widget->actual_pos.y;
+			perse_widget_t* w = parent_offset(widget, &position_x, &position_y);
+			
+			HWND hwnd = CreateWindow( 
+				"BUTTON",
+				text,
+				WS_TABSTOP | WS_VISIBLE | WS_CHILD | BS_AUTOCHECKBOX,
+				position_x, position_y,
+				widget->current_size.w, widget->current_size.h,
+				w->system,
+				(HMENU)(long long)AllocateIndex(widget),
+				(HINSTANCE)GetWindowLongPtr(w->system, GWLP_HINSTANCE), 
+				NULL
+			);
+			
+			if (hwnd == NULL) {
+				log("ERROR WIN32:: CHECK_BOX CreateWindow failed\n");
+				return;
+			}
+
+			HFONT font = (HFONT)GetStockObject(DEFAULT_GUI_FONT);
+			SendMessage(hwnd, WM_SETFONT, (WPARAM)font, TRUE);
+			
+			if (selected) {
+				SendMessage(hwnd, BM_SETCHECK, BST_CHECKED, 0);
+			} else {
+				SendMessage(hwnd, BM_SETCHECK, BST_UNCHECKED, 0);
+			}
+			
+			widget->system = hwnd;
+		} break;
+		
+		case PERSE_WIDGET_RADIO_BUTTON: {
+			perse_property_t* p = NULL;
+			const char* text = "libperse radio button";
+			if (p = prop(PERSE_NAME_TEXT, widget)) {
+				if (p->type != PERSE_TYPE_STRING) {
+					log("ERROR WIN32:: TEXT_BUTTON property TEXT not string\n");
+				} else {
+					text = p->string;
+					p->changed = 0;
+				}
+			}
+			
+			int selected = 0;
+			if (p = prop(PERSE_NAME_SELECTED, widget)) {
+				if (p->type != PERSE_TYPE_BOOLEAN) {
+					log("ERROR WIN32:: TEXT_BUTTON property SELECTED not boolean\n");
+				} else {
+					selected = p->boolean;
+					p->changed = 0;
+				}
+			}
+			
+			int position_x = widget->actual_pos.x;
+			int position_y = widget->actual_pos.y;
+			perse_widget_t* w = parent_offset(widget, &position_x, &position_y);
+			
+			HWND hwnd = CreateWindow( 
+				"BUTTON",
+				text,
+				WS_TABSTOP | WS_VISIBLE | WS_CHILD | BS_AUTORADIOBUTTON,
+				position_x, position_y,
+				widget->current_size.w, widget->current_size.h,
+				w->system,
+				(HMENU)(long long)AllocateIndex(widget),
+				(HINSTANCE)GetWindowLongPtr(w->system, GWLP_HINSTANCE), 
+				NULL
+			);
+			
+			if (hwnd == NULL) {
+				log("ERROR WIN32:: RADIO_BUTTON CreateWindow failed\n");
+				return;
+			}
+
+			HFONT font = (HFONT)GetStockObject(DEFAULT_GUI_FONT);
+			SendMessage(hwnd, WM_SETFONT, (WPARAM)font, TRUE);
+			
+			if (selected) {
+				SendMessage(hwnd, BM_SETCHECK, BST_CHECKED, 0);
+			} else {
+				SendMessage(hwnd, BM_SETCHECK, BST_UNCHECKED, 0);
+			}
+			
+			widget->system = hwnd;
+		} break;
+		
 		case PERSE_WIDGET_COMBO_BOX: {
 			int position_x = widget->actual_pos.x;
 			int position_y = widget->actual_pos.y;
@@ -1697,6 +1843,30 @@ PERSE_API void perse_impl_BackendSetProperty(perse_widget_t* widget, perse_prope
 			break;
 		case PERSE_WIDGET_IMAGE_BUTTON:
 			break;
+		case PERSE_WIDGET_CHECK_BOX:
+			if (p->name == PERSE_NAME_TEXT && p->type == PERSE_TYPE_STRING) {
+				SetWindowText(widget->system,  p->string);
+			}
+			if (p->name == PERSE_NAME_SELECTED && p->type == PERSE_TYPE_BOOLEAN) {
+				if (p->boolean) {
+					SendMessage(widget->system, BM_SETCHECK, BST_CHECKED, 0);
+				} else {
+					SendMessage(widget->system, BM_SETCHECK, BST_UNCHECKED, 0);
+				}
+			}
+			break;
+		case PERSE_WIDGET_RADIO_BUTTON:
+			if (p->name == PERSE_NAME_TEXT && p->type == PERSE_TYPE_STRING) {
+				SetWindowText(widget->system,  p->string);
+			}
+			if (p->name == PERSE_NAME_SELECTED && p->type == PERSE_TYPE_BOOLEAN) {
+				if (p->boolean) {
+					SendMessage(widget->system, BM_SETCHECK, BST_CHECKED, 0);
+				} else {
+					SendMessage(widget->system, BM_SETCHECK, BST_UNCHECKED, 0);
+				}
+			}
+			break;			
 		case PERSE_WIDGET_COMBO_BOX: {
 			if (p->name == PERSE_NAME_ALLOW_EDIT) {
 				log("ERROR WIN32:: cannot allow change of editable to combobox after init\n");

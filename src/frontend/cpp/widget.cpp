@@ -236,12 +236,18 @@ Widget CheckBox(CheckBoxProps props) {
 	INIT_WIDGET(PERSE_WIDGET_CHECK_BOX)
 	
 	add_prop(widget, PERSE_NAME_TEXT, props.text);
+	add_prop(widget, PERSE_NAME_SELECTED, props.selected);
+	add_prop(widget, PERSE_NAME_ON_CLICK, props.onclick);
 	
 	return widget_class;
 }
 
 Widget RadioButton(RadioButtonProps props) {
 	INIT_WIDGET(PERSE_WIDGET_RADIO_BUTTON)
+	
+	add_prop(widget, PERSE_NAME_TEXT, props.text);
+	add_prop(widget, PERSE_NAME_SELECTED, props.selected);
+	add_prop(widget, PERSE_NAME_ON_CLICK, props.onclick);
 	
 	return widget_class;
 }

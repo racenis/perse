@@ -177,8 +177,9 @@ struct CheckBoxProps {
 	Property<int> y;
 	
 	Property<std::string> text;
-	Property<bool> value;
-	Property<bool> enabled;
+	
+	Property<bool> selected;
+	
 	Property<OnClickCallback> onclick;
 };
 
@@ -196,10 +197,9 @@ struct RadioButtonProps {
 	Property<int> y;
 	
 	Property<std::string> text;
-	Property<bool> value;
-	Property<bool> enabled;
-	Property<int> index;
-	Property<int> group;
+	
+	Property<bool> selected;
+	
 	Property<OnClickCallback> onclick;
 };
 
