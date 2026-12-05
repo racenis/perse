@@ -80,6 +80,7 @@ struct ButtonProps {
 	Property<OnClickCallback> onclick;
 };
 
+#ifdef PERSE_EXPERIMENTAL_FEATURES
 struct ImageButtonProps {
 	Property<int> min_width;
 	Property<int> min_height;
@@ -98,6 +99,7 @@ struct ImageButtonProps {
 	Property<std::string> image;
 	Property<OnClickCallback> onclick;
 };
+#endif
 
 struct TextFieldProps {
 	Property<int> min_width;
@@ -352,6 +354,35 @@ struct ProgressBarProps {
 	Property<int> progress;
 };
 
+#ifdef PERSE_EXPERIMENTAL_FEATURES
+struct PropertyListProps {
+	Property<int> min_width;
+	Property<int> min_height;
+	
+	Property<int> max_width;
+	Property<int> max_height;
+	
+	Property<int> width;
+	Property<int> height;
+	
+	Property<int> x;
+	Property<int> y;
+};
+
+struct TreeViewProps {
+	Property<int> min_width;
+	Property<int> min_height;
+	
+	Property<int> max_width;
+	Property<int> max_height;
+	
+	Property<int> width;
+	Property<int> height;
+	
+	Property<int> x;
+	Property<int> y;
+};
+#endif
 
 struct WindowProps {
 	Property<int> width;
@@ -365,7 +396,9 @@ struct WindowProps {
 
 Widget ArrowButton(ArrowButtonProps);
 Widget Button(ButtonProps);
+#ifdef PERSE_EXPERIMENTAL_FEATURES
 Widget ImageButton(ImageButtonProps);
+#endif
 Widget TextField(TextFieldProps);
 Widget TextArea(TextAreaProps);
 Widget Label(LabelProps);
@@ -391,6 +424,11 @@ Widget HorizontalLayout(AbsoluteLayoutProps);
 Widget VerticalLayout(AbsoluteLayoutProps);
 
 Widget ProgressBar(ProgressBarProps);
+
+#ifdef PERSE_EXPERIMENTAL_FEATURES
+Widget PropertyList(PropertyListProps);
+Widget TreeView(TreeViewProps);
+#endif
 
 Widget Window(WindowProps);
 

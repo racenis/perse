@@ -219,11 +219,13 @@ Widget Button(ButtonProps props) {
 	return widget_class;
 }
 
+#ifdef PERSE_EXPERIMENTAL_FEATURES
 Widget ImageButton(ImageButtonProps props) {
 	INIT_WIDGET(PERSE_WIDGET_IMAGE_BUTTON)
 	
 	return widget_class;
 }
+#endif
 
 Widget TextField(TextFieldProps props) {
 	INIT_WIDGET(PERSE_WIDGET_TEXT_BOX)
@@ -410,6 +412,20 @@ Widget ProgressBar(ProgressBarProps props) {
 	return widget_class;
 }
 
+#ifdef PERSE_EXPERIMENTAL_FEATURES
+Widget PropertyList(PropertyListProps props) {
+	INIT_WIDGET(PERSE_WIDGET_PROPERTY_LIST)
+	
+	return widget_class;
+}
+
+Widget TreeView(TreeViewProps props) {
+	INIT_WIDGET(PERSE_WIDGET_TREE_VIEW)
+	
+	return widget_class;
+}
+#endif
+
 void temp_resize_callback(perse_widget*, perse_property*);
 
 Widget Window(WindowProps props) {
@@ -428,6 +444,5 @@ Widget Window(WindowProps props) {
 	
 	return widget_class;
 }
-
 
 }
