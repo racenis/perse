@@ -32,9 +32,17 @@ struct State {
 	StateType type;
 };
 
+struct Memo {
+	std::vector<any_value> values;
+	any_value cache;
+};
+
 struct Context {
 	std::vector<std::vector<State>> states;
 	int current_state = 0;
+	
+	std::vector<std::vector<Memo>> memos;
+	int current_memo = 0;
 	
 	int current_context = 0;
 	int context_cache = 0;
@@ -59,6 +67,7 @@ void SetContext(std::string identifier) {
 	
 	if (context->current_context >= context->states.size()) {
 		context->states.push_back({});
+		context->memos.push_back({});
 	}
 	
 	context->current_state = 0;
@@ -111,7 +120,7 @@ std::pair<std::string, std::function<void(std::string)>> UseState(std::string in
 	context->current_state++;
 	
 	return {context->states[context->current_context][context_index].string, [context_as_of_now, context_index](std::string value) -> void {
-		delete context_as_of_now->states[context_as_of_now->current_context][context_index].string;
+		delete[] context_as_of_now->states[context_as_of_now->current_context][context_index].string;
 		char* cpy = new char[value.size() + 1];
 		strcpy(cpy, value.c_str());
 		
@@ -141,5 +150,51 @@ std::pair<void*, std::function<void(void*)>> UseStateDeletablePtr(void* initial,
 	}};
 }
 
+int UseMemo(std::function<int()>, std::vector<any_value>) {
+	return 22;
+}
+
+bool UseMemo(std::function<bool()>, std::vector<any_value>) {
+	return 0;
+}
+
+float UseMemo(std::function<float()>, std::vector<any_value>) {
+	return 0;
+}
+
+std::string UseMemo(std::function<std::string()>, std::vector<any_value>) {
+	return "";
+}
+
+any_value UseMemoAny(std::function<any_value()> eval, std::vector<any_value> values) {
+	if (context->current_memo >= context->memos[context->current_context].size()) {
+		auto cache = eval();
+		context->memos[context->current_context].push_back({.values = values, .cache = cache});
+		context->current_memo++;
+		return cache;
+	}
+	
+	bool match = true;
+	if (values.size() == context->memos[context->current_context][context->current_memo].values.size()) {
+		for (int i = 0; i < values.size(); i++) {
+			if (values[i] == context->memos[context->current_context][context->current_memo].values[i]) continue;
+			match = false;
+			break;
+		}
+	} else {
+		match = false;
+	}
+	
+	if (match) {
+		return context->memos[context->current_context][context->current_memo].cache;
+	}
+	
+	auto cache = eval();
+	
+	context->memos[context->current_context][context->current_memo].values = values;
+	context->memos[context->current_context][context->current_memo].cache = cache;
+	
+	return cache;
+}
 
 }
