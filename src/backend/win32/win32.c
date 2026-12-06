@@ -134,6 +134,45 @@ static perse_widget_t* child_from_index(perse_widget_t* parent, int index) {
 	return NULL;
 }
 
+#define perse_prop_str(Variable, Name, Widget, WidgetName) \
+{ \
+	perse_property_t* p = NULL; \
+	if (p = prop(PERSE_NAME_##Name, Widget)) { \
+		if (p->type != PERSE_TYPE_STRING) { \
+			log("ERROR WIN32:: " #WidgetName " property " #Name " not string\n"); \
+		} else { \
+			Variable = p->string; \
+			p->changed = 0; \
+		} \
+	} \
+}
+
+#define perse_prop_int(Variable, Name, Widget, WidgetName) \
+{ \
+	perse_property_t* p = NULL; \
+	if (p = prop(PERSE_NAME_##Name, Widget)) { \
+		if (p->type != PERSE_TYPE_INTEGER) { \
+			log("ERROR WIN32:: " #WidgetName " property " #Name " not integer\n"); \
+		} else { \
+			Variable = p->integer; \
+			p->changed = 0; \
+		} \
+	} \
+}
+
+#define perse_prop_bool(Variable, Name, Widget, WidgetName) \
+{ \
+	perse_property_t* p = NULL; \
+	if (p = prop(PERSE_NAME_##Name, Widget)) { \
+		if (p->type != PERSE_TYPE_BOOLEAN) { \
+			log("ERROR WIN32:: " #WidgetName " property " #Name " not boolean\n"); \
+		} else { \
+			Variable = p->boolean; \
+			p->changed = 0; \
+		} \
+	} \
+}
+
 typedef struct {
 	perse_widget_t* widget;
 } win32_widget_t;
@@ -560,16 +599,8 @@ static LRESULT CALLBACK perse_WindowProc(HWND hwnd, UINT uMsg, WPARAM wParam, LP
 		
 		if (draw->CtlType != ODT_BUTTON) break;
 		
-		perse_property_t* p = NULL;
 		int style = 0;
-		if (p = prop(PERSE_NAME_DIRECTION_STYLE, widget)) {
-			if (p->type != PERSE_TYPE_INTEGER) {
-				log("ERROR WIN32:: ARROW_BUTTON property DIRECTION_STYLE not integer\n");
-			} else {
-				style = p->integer;
-				p->changed = 0;
-			}
-		}
+		perse_prop_int(style, DIRECTION_STYLE, widget, ARROW_BUTTON)
 		
 		int style_flags = 0;
 		switch (style) {
@@ -697,15 +728,7 @@ PERSE_API void perse_impl_BackendCreateWidget(perse_widget_t* widget) {
 			
 			// gather parameters
 			const char* title = "libperse window";
-			if (p = prop(PERSE_NAME_TITLE, widget)) {
-				if (p->type != PERSE_TYPE_STRING) {
-					log("ERROR WIN32:: WIDGET_WINDOW property TITLE not string\n");
-				} else {
-					title = p->string;
-					p->changed = 0;
-				}
-			}
-			
+			perse_prop_str(title, TITLE, widget, WIDGET_WINDOW)
 			
 			
 			// calculate window size
@@ -801,25 +824,10 @@ PERSE_API void perse_impl_BackendCreateWidget(perse_widget_t* widget) {
 		case PERSE_WIDGET_ITEM: {
 			if (!widget->parent) log("ERROR WIN32:: ITEM has no parent\n");
 			
-			// !! insertion bug? debug!
-			/*for (perse_widget_t* c = widget->parent->child; c; c = c->next){
-				perse_property_t* p = prop(PERSE_NAME_TITLE, c);
-				log("child: %s\n", p->string);
-			}*/
-			
 			perse_widget_t* parent = ancestor_of_type(widget, PERSE_WIDGET_MENU_BAR);
 			if (parent) {
-				perse_property_t* p = NULL;
-				
 				const char* title = "list item";
-				if (p = prop(PERSE_NAME_TITLE, widget)) {
-					if (p->type != PERSE_TYPE_STRING) {
-						log("ERROR WIN32:: WIDGET_ITEM property TITLE not string\n");
-					} else {
-						title = p->string;
-						p->changed = 0;
-					}
-				}
+				perse_prop_str(title, TITLE, widget, ITEM)
 				
 				if (widget->parent->type == PERSE_WIDGET_MENU_BAR) {
 					widget->system = CreateMenu();
@@ -841,14 +849,7 @@ PERSE_API void perse_impl_BackendCreateWidget(perse_widget_t* widget) {
 				perse_property_t* p = NULL;
 				
 				const char* title = "list item";
-				if (p = prop(PERSE_NAME_TITLE, widget)) {
-					if (p->type != PERSE_TYPE_STRING) {
-						log("ERROR WIN32:: WIDGET_ITEM property TITLE not string\n");
-					} else {
-						title = p->string;
-						p->changed = 0;
-					}
-				}
+				perse_prop_str(title, TITLE, widget, ITEM)
 				
 				void* listbox = widget->parent->system;
 				int index = index_in_parent(widget);
@@ -864,25 +865,10 @@ PERSE_API void perse_impl_BackendCreateWidget(perse_widget_t* widget) {
 				perse_property_t* p = NULL;
 				
 				const char* text = "combo box item";
-				if (p = prop(PERSE_NAME_TEXT, widget)) {
-					if (p->type != PERSE_TYPE_STRING) {
-						log("ERROR WIN32:: WIDGET_ITEM property TEXT not string\n");
-					} else {
-						text = p->string;
-						p->changed = 0;
-					}
-				}
+				perse_prop_str(text, TEXT, widget, ITEM)
 				
 				const char* parent_text = NULL;
-				if (p = prop(PERSE_NAME_TEXT, widget->parent)) {
-					if (p->type != PERSE_TYPE_STRING) {
-						log("ERROR WIN32:: WIDGET_ITEM parent property TEXT not string\n");
-					} else {
-						parent_text = p->string;
-					}
-				}
-				
-				log("inserting tha item!! it's: %s\n", text);
+				perse_prop_str(parent_text, TEXT, widget->parent, ITEM)
 				
 				void* combobox = widget->parent->system;
 				int index = index_in_parent(widget);
@@ -926,15 +912,8 @@ PERSE_API void perse_impl_BackendCreateWidget(perse_widget_t* widget) {
 				status = widget->parent->child;
 				for (int i = 0; status; i++, status = status->next) {
 					const char* title = "status item";
-					if (p = prop(PERSE_NAME_TITLE, status)) {
-						if (p->type != PERSE_TYPE_STRING) {
-							log("ERROR WIN32:: WIDGET_ITEM property TITLE not string\n");
-						} else {
-							title = p->string;
-							p->changed = 0;
-						}
-					}
-
+					perse_prop_str(title, TITLE, status, ITEM)
+					
 					SendMessage(widget->parent->system, SB_SETTEXT, i, (LPARAM)title);
 				}
 
@@ -983,15 +962,7 @@ PERSE_API void perse_impl_BackendCreateWidget(perse_widget_t* widget) {
 		case PERSE_WIDGET_TAB_PANEL: {
 			perse_property_t* p = NULL;
 			const char* title = "libperse tab";
-			if (p = prop(PERSE_NAME_TEXT, widget)) {
-				if (p->type != PERSE_TYPE_STRING) {
-					log("ERROR WIN32:: TAB_PANEL property TEXT not string\n");
-				} else {
-					title = p->string;
-					p->changed = 0;
-				}
-			}
-			
+			perse_prop_str(title, TEXT, widget, TAB_PANEL)
 			
 			// TODO: do a check for parent type
 
@@ -1047,16 +1018,8 @@ PERSE_API void perse_impl_BackendCreateWidget(perse_widget_t* widget) {
 		} break;
 		
 		case PERSE_WIDGET_GROUP_PANEL: {
-			perse_property_t* p = NULL;
 			const char* text = "libperse group panel";
-			if (p = prop(PERSE_NAME_TEXT, widget)) {
-				if (p->type != PERSE_TYPE_STRING) {
-					log("ERROR WIN32:: GROUP_PANEL property TEXT not string\n");
-				} else {
-					text = p->string;
-					p->changed = 0;
-				}
-			}
+			perse_prop_str(text, TEXT, widget, GROUP_PANEL)
 			
 			int position_x = widget->actual_pos.x;
 			int position_y = widget->actual_pos.y;
@@ -1181,16 +1144,9 @@ PERSE_API void perse_impl_BackendCreateWidget(perse_widget_t* widget) {
 			widget->system = hwnd;
 		} break;
 		case PERSE_WIDGET_TEXT_BUTTON: {
-			perse_property_t* p = NULL;
 			const char* title = "libperse button";
-			if (p = prop(PERSE_NAME_TEXT, widget)) {
-				if (p->type != PERSE_TYPE_STRING) {
-					log("ERROR WIN32:: TEXT_BUTTON property TEXT not string\n");
-				} else {
-					title = p->string;
-					p->changed = 0;
-				}
-			}
+			
+			perse_prop_str(title, TEXT, widget, TEXT_BUTTON)
 			
 			int position_x = widget->actual_pos.x;
 			int position_y = widget->actual_pos.y;
@@ -1228,26 +1184,11 @@ PERSE_API void perse_impl_BackendCreateWidget(perse_widget_t* widget) {
 		} break;
 		
 		case PERSE_WIDGET_CHECK_BOX: {
-			perse_property_t* p = NULL;
 			const char* text = "libperse checkbox";
-			if (p = prop(PERSE_NAME_TEXT, widget)) {
-				if (p->type != PERSE_TYPE_STRING) {
-					log("ERROR WIN32:: TEXT_BUTTON property TEXT not string\n");
-				} else {
-					text = p->string;
-					p->changed = 0;
-				}
-			}
+			perse_prop_str(text, TEXT, widget, CHECK_BOX)
 			
 			int selected = 0;
-			if (p = prop(PERSE_NAME_SELECTED, widget)) {
-				if (p->type != PERSE_TYPE_BOOLEAN) {
-					log("ERROR WIN32:: TEXT_BUTTON property SELECTED not boolean\n");
-				} else {
-					selected = p->boolean;
-					p->changed = 0;
-				}
-			}
+			perse_prop_bool(selected, SELECTED, widget, CHECK_BOX)
 			
 			int position_x = widget->actual_pos.x;
 			int position_y = widget->actual_pos.y;
@@ -1285,24 +1226,10 @@ PERSE_API void perse_impl_BackendCreateWidget(perse_widget_t* widget) {
 		case PERSE_WIDGET_RADIO_BUTTON: {
 			perse_property_t* p = NULL;
 			const char* text = "libperse radio button";
-			if (p = prop(PERSE_NAME_TEXT, widget)) {
-				if (p->type != PERSE_TYPE_STRING) {
-					log("ERROR WIN32:: TEXT_BUTTON property TEXT not string\n");
-				} else {
-					text = p->string;
-					p->changed = 0;
-				}
-			}
+			perse_prop_str(text, TEXT, widget, RADIO_BUTTON)
 			
 			int selected = 0;
-			if (p = prop(PERSE_NAME_SELECTED, widget)) {
-				if (p->type != PERSE_TYPE_BOOLEAN) {
-					log("ERROR WIN32:: TEXT_BUTTON property SELECTED not boolean\n");
-				} else {
-					selected = p->boolean;
-					p->changed = 0;
-				}
-			}
+			perse_prop_bool(selected, SELECTED, widget, RADIO_BUTTON)
 			
 			int position_x = widget->actual_pos.x;
 			int position_y = widget->actual_pos.y;
@@ -1342,26 +1269,11 @@ PERSE_API void perse_impl_BackendCreateWidget(perse_widget_t* widget) {
 			int position_y = widget->actual_pos.y;
 			perse_widget_t* w = parent_offset(widget, &position_x, &position_y);
 			
-			perse_property_t* p = NULL;
-			int editable = 0;
-			if (p = prop(PERSE_NAME_ALLOW_EDIT, widget)) {
-				if (p->type != PERSE_TYPE_BOOLEAN) {
-					log("ERROR WIN32:: COMBO_BOX property ALLOW_EDIT not boolean\n");
-				} else {
-					editable = p->boolean;
-					p->changed = 0;
-				}
-			}
-			
 			const char* text = "libperse combo box";
-			if (p = prop(PERSE_NAME_TEXT, widget)) {
-				if (p->type != PERSE_TYPE_STRING) {
-					log("ERROR WIN32:: COMBO_BOX property TEXT not string\n");
-				} else {
-					text = p->string;
-					p->changed = 0;
-				}
-			}
+			perse_prop_str(text, TEXT, widget, COMBO_BOX)
+			
+			int editable = 0;
+			perse_prop_bool(editable, ALLOW_EDIT, widget, COMBO_BOX)
 			
 			// the widget height includes the size of the dropdown menu, so
 			// we'll increase it just in case the user has incorrectly assumed
@@ -1428,19 +1340,8 @@ PERSE_API void perse_impl_BackendCreateWidget(perse_widget_t* widget) {
 		
 		case PERSE_WIDGET_TEXT_AREA:
 		case PERSE_WIDGET_TEXT_BOX: {
-			
-			log ("creating text box\n");
-			
-			perse_property_t* p = NULL;
 			const char* text = "libperse textbox";
-			if (p = prop(PERSE_NAME_TEXT, widget)) {
-				if (p->type != PERSE_TYPE_STRING) {
-					log("ERROR WIN32:: TEXT_BOX property TEXT not string\n");
-				} else {
-					text = p->string;
-					p->changed = 0;
-				}
-			}
+			perse_prop_str(text, TEXT, widget, TEXT_BOX)
 			
 			int position_x = widget->actual_pos.x;
 			int position_y = widget->actual_pos.y;
@@ -1486,16 +1387,8 @@ PERSE_API void perse_impl_BackendCreateWidget(perse_widget_t* widget) {
 		} break;
 		
 		case PERSE_WIDGET_LABEL: {
-			perse_property_t* p = NULL;
 			const char* title = "libperse label";
-			if (p = prop(PERSE_NAME_TEXT, widget)) {
-				if (p->type != PERSE_TYPE_STRING) {
-					log("ERROR WIN32:: LABEL property TITLE not string\n");
-				} else {
-					title = p->string;
-					p->changed = 0;
-				}
-			}
+			perse_prop_str(title, TEXT, widget, LABEL)
 			
 			int position_x = widget->actual_pos.x;
 			int position_y = widget->actual_pos.y;
@@ -1559,25 +1452,11 @@ PERSE_API void perse_impl_BackendCreateWidget(perse_widget_t* widget) {
 		} break;
 		
 		case PERSE_WIDGET_PROGRESS_BAR: {
-			perse_property_t* p = NULL;
 			int range = 0;
 			int progress = 0;
-			if (p = prop(PERSE_NAME_RANGE, widget)) {
-				if (p->type != PERSE_TYPE_INTEGER) {
-					log("ERROR WIN32:: PROGRESS_BAR property RANGE not integer\n");
-				} else {
-					range = p->integer;
-					p->changed = 0;
-				}
-			}
-			if (p = prop(PERSE_NAME_PROGRESS, widget)) {
-				if (p->type != PERSE_TYPE_INTEGER) {
-					log("ERROR WIN32:: PROGRESS_BAR property PROGRESS not integer\n");
-				} else {
-					progress = p->integer;
-					p->changed = 0;
-				}
-			}
+			
+			perse_prop_int(range, RANGE, widget, PROGRESS_BAR)
+			perse_prop_int(progress, PROGRESS, widget, PROGRESS_BAR)
 			
 			int position_x = widget->actual_pos.x;
 			int position_y = widget->actual_pos.y;
@@ -1812,20 +1691,9 @@ PERSE_API void perse_impl_BackendSetProperty(perse_widget_t* widget, perse_prope
 			switch (widget->parent->type) {
 			case PERSE_WIDGET_LIST_BOX: switch (p->name) {
 				case PERSE_NAME_TITLE: {
-					perse_property_t* p = NULL;
-				
 					const char* title = "list item";
-					if (p = prop(PERSE_NAME_TITLE, widget)) {
-						if (p->type != PERSE_TYPE_STRING) {
-							log("ERROR WIN32:: ITEM property TITLE not string\n");
-						} else {
-							title = p->string;
-							p->changed = 0;
-						}
-					}
+					perse_prop_str(title, TITLE, widget, ITEM)
 					
-					
-
 					void* listbox = widget->parent->system;
 					
 					int count = (int)SendMessage(listbox, LB_GETCOUNT, 0, 0);
@@ -1874,17 +1742,8 @@ PERSE_API void perse_impl_BackendSetProperty(perse_widget_t* widget, perse_prope
 			}
 			case PERSE_WIDGET_COMBO_BOX: switch (p->name) {
 				case PERSE_NAME_TEXT: {
-					perse_property_t* p = NULL;
-				
 					const char* text = "combo box item";
-					if (p = prop(PERSE_NAME_TEXT, widget)) {
-						if (p->type != PERSE_TYPE_STRING) {
-							log("ERROR WIN32:: ITEM property TEXT not string\n");
-						} else {
-							text = p->string;
-							p->changed = 0;
-						}
-					}
+					perse_prop_str(text, TEXT, widget, ITEM)
 					
 					void* combobox = widget->parent->system;
 					
@@ -1958,6 +1817,7 @@ PERSE_API void perse_impl_BackendSetProperty(perse_widget_t* widget, perse_prope
 			break;
 		case PERSE_WIDGET_TEXT_BUTTON:
 			if (p->name == PERSE_NAME_TEXT && p->type == PERSE_TYPE_STRING) {
+				log("setting str to %s\n", p->string);
 				SetWindowText(widget->system,  p->string);
 			}
 			break;
