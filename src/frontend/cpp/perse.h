@@ -14,6 +14,8 @@ void Reflow();
 
 bool Wait();
 
+int GetRenderCacheIndex();
+
 }
 
 #endif // PERSE_CPP_PERSE
