@@ -71,6 +71,7 @@ void SetContext(std::string identifier) {
 	}
 	
 	context->current_state = 0;
+	context->current_memo = 0;
 }
 
 
