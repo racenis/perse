@@ -17,11 +17,12 @@ public:
 		   Property<int>&, Property<int>&, Property<int>&, Property<int>&, void**);
 	Widget& operator<<(std::initializer_list<Widget> children);
 	Widget& operator<<(std::vector<Widget> children);
+	Widget& operator<<(Widget child);
 	static Widget Null();
 protected:
 	Widget();
 	void* ptr = nullptr;
-	std::vector<Widget> children;
+	int render_index = 0;
 	friend bool Wait();
 };
 

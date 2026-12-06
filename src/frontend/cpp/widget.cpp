@@ -3,6 +3,8 @@
 
 #include "widget.h"
 
+#include "perse.h"
+
 extern "C" {
 #include "../../library/widget.h"
 #include "../../library/perse.h"
@@ -36,6 +38,8 @@ Widget::Widget(Property<int>& min_w, Property<int>& min_h,
 	
 	this->ptr = widget;
 	*ptr = widget;
+	
+	this->render_index = GetRenderCacheIndex();
 }
 
 Widget::Widget() {
@@ -50,8 +54,18 @@ Widget Null = Widget::Null();
 
 Widget& Widget::operator<<(std::initializer_list<Widget> children){
 	for (const auto& widget : children) {
-		if (!widget.ptr) continue;
-		//perse_SetParent((perse_widget*)widget.ptr, (perse_widget*)this->ptr);
+		if (widget.render_index != GetRenderCacheIndex()) {
+			perse_Log("CPP:: using stale cache index %i, currently at %i\n", 
+					  widget.render_index,
+					  GetRenderCacheIndex());
+			continue;
+		}
+		
+		if (!widget.ptr) {
+			perse_Log("CPP:: attempted use of invalid widget (accidental reuse?)\n");
+			continue;
+		}
+		
 		perse_AddChild((perse_widget*)this->ptr, (perse_widget*)widget.ptr);
 	}
 	
@@ -61,13 +75,38 @@ Widget& Widget::operator<<(std::initializer_list<Widget> children){
 // TODO: check if we actually need this???
 Widget& Widget::operator<<(std::vector<Widget> children) {
 	for (auto widget = children.rbegin(); widget != children.rend(); ++widget) {
-		if (!widget->ptr) continue;
+		if (widget->render_index != GetRenderCacheIndex()) {
+			perse_Log("CPP:: using stale cache index %i, currently at %i\n", 
+					  widget->render_index,
+					  GetRenderCacheIndex());
+			continue;
+		}
+		
+		if (!widget->ptr) {
+			perse_Log("CPP:: attempted use of invalid widget (accidental reuse?)\n");
+			continue;
+		}
+		
 		perse_SetParent((perse_widget*)widget->ptr, (perse_widget*)this->ptr);
-		//perse_AddChild((perse_widget*)this->ptr, (perse_widget*)widget->ptr);
 	}
-	/*for (const auto& widget : children) {
-		perse_AddChild((perse_widget*)this->ptr, (perse_widget*)widget.ptr);
-	}*/
+	
+	return *this;
+}
+
+Widget& Widget::operator<<(Widget child) {
+	if (child.render_index != GetRenderCacheIndex()) {
+		perse_Log("CPP:: using stale cache index %i, currently at %i\n", 
+				  child.render_index,
+				  GetRenderCacheIndex());
+		return *this;
+	}
+	
+	if (!child.ptr) {
+		perse_Log("CPP:: attempted use of invalid widget (accidental reuse?)\n");
+		return *this;
+	}
+	
+	perse_AddChild((perse_widget*)this->ptr, (perse_widget*)child.ptr);
 	
 	return *this;
 }

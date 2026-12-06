@@ -11,6 +11,7 @@ namespace perse {
 
 static Widget(*root_func)() = nullptr;
 static perse_widget* current_root = nullptr;
+static int render_index = 0;
 
 void temp_resize_callback(perse_widget* widget, perse_property*) {
 	std::cout << "resize callback called" << std::endl;
@@ -36,6 +37,10 @@ void Reflow() {
 	need_reflow = true;
 }
 
+GetRenderCacheIndex() {
+	return render_index;
+}
+
 // leaving this debug code here until we implement a better tree debug printing
 // function in the C part of the library
 void recurse(perse_widget_t* widg) {
@@ -59,10 +64,12 @@ void recurse(perse_widget_t* widg) {
 
 bool Wait() {
 	if (!current_root) {
+		render_index++;
+		
 		auto root_widg = root_func();
 		current_root = (perse_widget*)root_widg.ptr;
 		
-		//recurse(current_root);
+		render_index++;
 		
 		perse_CalculateLayout(current_root);
 		perse_ApplyChanges(current_root);
@@ -75,16 +82,14 @@ bool Wait() {
 	}
 	
 	if (need_render) {
+		render_index++;
+		
 		auto root_widg = root_func();
 		perse_widget* new_root = (perse_widget*)root_widg.ptr;
 
-		//std::cout << "\nprev:" << std::endl;
-		//recurse(current_root);
-		//std::cout << "\nnew:" << std::endl;
-		//recurse(new_root);
+		render_index++;
+		
 		perse_MergeTree(current_root, new_root);
-		//recurse(current_root);
-		//std::cout << "\nmerged:" << std::endl;
 	}
 	
 	if (need_render || need_reflow) {
