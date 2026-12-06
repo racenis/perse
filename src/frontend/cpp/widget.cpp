@@ -111,6 +111,38 @@ Widget& Widget::operator<<(Widget child) {
 	return *this;
 }
 
+Widget::Widget(Widget&& other) noexcept {
+	this->ptr = other.ptr;
+	this->render_index = other.render_index;
+	other.ptr = nullptr;
+}
+
+Widget& Widget::operator=(Widget&& other) noexcept {
+	if (this == &other) return *this;
+	
+	this->ptr = other.ptr;
+	this->render_index = other.render_index;
+	other.ptr = nullptr;
+
+	return *this;
+}
+
+Widget::Widget(const Widget& other) noexcept {
+	this->ptr = other.ptr;
+	this->render_index = other.render_index;
+	other.ptr = nullptr;
+}
+
+Widget& Widget::operator=(const Widget& other) noexcept {
+	if (this == &other) return *this;
+	
+	this->ptr = other.ptr;
+	this->render_index = other.render_index;
+	other.ptr = nullptr;
+
+	return *this;
+}
+
 #define INIT_WIDGET(WIDGTYPE) \
 	perse_widget* widget; \
 	Widget widget_class(props.min_width, props.min_height, \
