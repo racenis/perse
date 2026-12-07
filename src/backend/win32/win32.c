@@ -1,5 +1,34 @@
 #include "../../library/widget.h"
 
+#include "utils.h"
+
+#include "widgets/window.h"
+#include "widgets/menubar.h"
+#include "widgets/statusbar.h"
+#include "widgets/item.h"
+#include "widgets/tabpanel.h"
+#include "widgets/tabgroup.h"
+#include "widgets/panel.h"
+#include "widgets/grouppanel.h"
+#include "widgets/scrollpanel.h"
+#include "widgets/arrowbutton.h"
+#include "widgets/textbutton.h"
+#include "widgets/imagebutton.h"
+#include "widgets/combobox.h"
+#include "widgets/checkbox.h"
+#include "widgets/radiobutton.h"
+#include "widgets/listbox.h"
+#include "widgets/textbox.h"
+#include "widgets/textarea.h"
+#include "widgets/label.h"
+#include "widgets/datepicker.h"
+#include "widgets/ipaddresspicker.h"
+#include "widgets/image.h"
+#include "widgets/canvas.h"
+#include "widgets/progressbar.h"
+#include "widgets/propertylist.h"
+#include "widgets/treeview.h"
+
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 #include <commctrl.h>
@@ -15,6 +44,7 @@ processorArchitecture='*' publicKeyToken='6595b64144ccf1df' language='*'\"")
 #endif
 
 static void (*log)(const char* fmt, ...) = NULL;
+void (*perse_Log)(const char* fmt, ...) = NULL;
 
 static int should_quit = 0;
 
@@ -23,6 +53,7 @@ static perse_widget_t* main_window_widg = NULL;
 
 PERSE_API void perse_impl_BackendSetLogger(void(*fn)(const char* fmt, ...)) {
 	log = fn;
+	perse_Log = fn;
 }
 
 PERSE_API void perse_impl_BackendProcessEvents() {
@@ -70,48 +101,12 @@ static perse_widget_t* parent(perse_widget_t* widg) {
 	return widg;
 }
 
-typedef struct {
-	int width, height;
-	int scroll_x, scroll_y;
-	int horizontal, vertical;
-	int index;
-} scroll_panel_data_t;
-
-// same as parent(), but adjusts widget position for win32 quirks
-static perse_widget_t* parent_offset(perse_widget_t* widg, int* x, int* y) {
-	while (widg = widg->parent) {
-		switch (widg->type) {
-			case PERSE_WIDGET_WINDOW:
-			case PERSE_WIDGET_TAB_GROUP:
-			case PERSE_WIDGET_PANEL:
-				return widg;
-			case PERSE_WIDGET_SCROLL_PANEL:
-				*x -= ((scroll_panel_data_t*)widg->data)->scroll_x;
-				*y -= ((scroll_panel_data_t*)widg->data)->scroll_y;
-				return widg;
-			case PERSE_WIDGET_GROUP_PANEL:
-				*x += widg->actual_pos.x;
-				*y += widg->actual_pos.y;
-			default: continue;
-		}
-	}
-	
-	return NULL;
-}
-
 // finds if there exists an ancestor of a type
 static perse_widget_t* ancestor_of_type(perse_widget_t* widg, perse_type_t type) {
 	while (widg && widg->type != type) {
 		widg = widg->parent;
 	}
 	return widg;
-}
-
-// finds a given property
-static perse_property_t* prop(perse_name_t name, perse_widget_t* widg) {
-	perse_property_t* p = widg->property;
-	while (p && p->name != name && (p = p->next));
-	return p;
 }
 
 // finds an index of a child widget
@@ -134,44 +129,6 @@ static perse_widget_t* child_from_index(perse_widget_t* parent, int index) {
 	return NULL;
 }
 
-#define perse_prop_str(Variable, Name, Widget, WidgetName) \
-{ \
-	perse_property_t* p = NULL; \
-	if (p = prop(PERSE_NAME_##Name, Widget)) { \
-		if (p->type != PERSE_TYPE_STRING) { \
-			log("ERROR WIN32:: " #WidgetName " property " #Name " not string\n"); \
-		} else { \
-			Variable = p->string; \
-			p->changed = 0; \
-		} \
-	} \
-}
-
-#define perse_prop_int(Variable, Name, Widget, WidgetName) \
-{ \
-	perse_property_t* p = NULL; \
-	if (p = prop(PERSE_NAME_##Name, Widget)) { \
-		if (p->type != PERSE_TYPE_INTEGER) { \
-			log("ERROR WIN32:: " #WidgetName " property " #Name " not integer\n"); \
-		} else { \
-			Variable = p->integer; \
-			p->changed = 0; \
-		} \
-	} \
-}
-
-#define perse_prop_bool(Variable, Name, Widget, WidgetName) \
-{ \
-	perse_property_t* p = NULL; \
-	if (p = prop(PERSE_NAME_##Name, Widget)) { \
-		if (p->type != PERSE_TYPE_BOOLEAN) { \
-			log("ERROR WIN32:: " #WidgetName " property " #Name " not boolean\n"); \
-		} else { \
-			Variable = p->boolean; \
-			p->changed = 0; \
-		} \
-	} \
-}
 
 typedef struct {
 	perse_widget_t* widget;
@@ -379,18 +336,9 @@ static LRESULT CALLBACK perse_WindowProc(HWND hwnd, UINT uMsg, WPARAM wParam, LP
 			// button events
 			case PERSE_WIDGET_ARROW_BUTTON:
 			case PERSE_WIDGET_TEXT_BUTTON:
-			switch (wmEvent) {
-				case BN_CLICKED: {
-					perse_property_t* p = prop(PERSE_NAME_ON_CLICK, widget);
-					if (!p) {
-						log("ERROR WIN32:: perse_WindowProc button on click missing\n");
-					} else if (p->type != PERSE_TYPE_CALLBACK) {
-						log("ERROR WIN32:: perse_WindowProc button on click wrong type\n");
-					} else {
-						p->callback(widget, NULL);
-					}
-				} break;
-			} break;
+				perse_TextButtonProcessCommand(widget, wmEvent, wParam, lParam);
+			break;
+			
 			
 			// checkbox events
 			case PERSE_WIDGET_CHECK_BOX:
@@ -552,11 +500,9 @@ static LRESULT CALLBACK perse_WindowProc(HWND hwnd, UINT uMsg, WPARAM wParam, LP
 	
 	case WM_SIZE: {
 		
+		// TODO: add support for multiple windows
 		int new_width = LOWORD(lParam);
 		int new_height = HIWORD(lParam);
-		
-		//log("it is %i by %i\n", new_width, new_height);
-		//log("and was %i by %i\n", main_window_widg->current_size.w, main_window_widg->current_size.h);
 		
 		if (main_window != hwnd) {
 			log("ERROR WIN32:: resize generated by not main window\n");
@@ -1144,35 +1090,7 @@ PERSE_API void perse_impl_BackendCreateWidget(perse_widget_t* widget) {
 			widget->system = hwnd;
 		} break;
 		case PERSE_WIDGET_TEXT_BUTTON: {
-			const char* title = "libperse button";
-			
-			perse_prop_str(title, TEXT, widget, TEXT_BUTTON)
-			
-			int position_x = widget->actual_pos.x;
-			int position_y = widget->actual_pos.y;
-			perse_widget_t* w = parent_offset(widget, &position_x, &position_y);
-			
-			HWND hwnd = CreateWindow( 
-				"BUTTON",
-				title,
-				WS_TABSTOP | WS_VISIBLE | WS_CHILD | BS_PUSHBUTTON,
-				position_x, position_y,
-				widget->current_size.w, widget->current_size.h,
-				w->system,
-				(HMENU)(long long)AllocateIndex(widget),
-				(HINSTANCE)GetWindowLongPtr(w->system, GWLP_HINSTANCE), 
-				NULL
-			);
-			
-			if (hwnd == NULL) {
-				log("ERROR WIN32:: TEXT_BUTTON CreateWindow failed\n");
-				return;
-			}
-
-			HFONT font = (HFONT)GetStockObject(DEFAULT_GUI_FONT);
-			SendMessage(hwnd, WM_SETFONT, (WPARAM)font, TRUE);
-			
-			widget->system = hwnd;
+			perse_TextButtonCreate(widget);
 		} break;
 		case PERSE_WIDGET_IMAGE_BUTTON: {
 			// TODO: implement
@@ -1816,10 +1734,7 @@ PERSE_API void perse_impl_BackendSetProperty(perse_widget_t* widget, perse_prope
 			}
 			break;
 		case PERSE_WIDGET_TEXT_BUTTON:
-			if (p->name == PERSE_NAME_TEXT && p->type == PERSE_TYPE_STRING) {
-				log("setting str to %s\n", p->string);
-				SetWindowText(widget->system,  p->string);
-			}
+			perse_TextButtonSetProperty(widget, p);
 			break;
 		case PERSE_WIDGET_IMAGE_BUTTON:
 			break;
@@ -1918,23 +1833,12 @@ PERSE_API void perse_impl_BackendSetSizePos(perse_widget_t* widget) {
 			// also fake items
 			break;
 		
-		// I think that for these things in here in the win32 we could just have
-		// like a single thing? and that single thing would just change for all.
-		
-		// because in windows all windows are windows
-		
 		case PERSE_WIDGET_WINDOW:
-			log("-- setting window sizepos\n");
-			break;
 		case PERSE_WIDGET_MENU_BAR:
 		case PERSE_WIDGET_STATUS_BAR:
-		
-		
-		
 		case PERSE_WIDGET_PANEL:
 		case PERSE_WIDGET_GROUP_PANEL:
 		case PERSE_WIDGET_SCROLL_PANEL:
-		
 		case PERSE_WIDGET_LIST_BOX:
 		case PERSE_WIDGET_ARROW_BUTTON:
 		case PERSE_WIDGET_TEXT_BUTTON:
@@ -1953,8 +1857,11 @@ PERSE_API void perse_impl_BackendSetSizePos(perse_widget_t* widget) {
 				TRUE
 			);
 		} break;
-		case PERSE_WIDGET_IMAGE_BUTTON:
+		
+		// unimplemented
 		case PERSE_WIDGET_COMBO_BOX:
+		
+		case PERSE_WIDGET_IMAGE_BUTTON:
 		
 		case PERSE_WIDGET_DATE_PICKER:
 		case PERSE_WIDGET_IP_ADDRESS_PICKER:
