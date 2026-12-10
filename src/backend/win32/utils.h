@@ -51,6 +51,21 @@ static int index_in_parent(perse_widget_t* widg) {
 	return -1;
 }
 
+// finds widget's window
+static perse_widget_t* window(perse_widget_t* widg) {
+	// TODO: instead of finding root widget, find one that is a WINDOW type
+	while (widg->parent) widg = widg->parent;
+	return widg;
+}
+
+// finds if there exists an ancestor of a type
+static perse_widget_t* ancestor_of_type(perse_widget_t* widg, perse_type_t type) {
+	while (widg && widg->type != type) {
+		widg = widg->parent;
+	}
+	return widg;
+}
+
 int AllocateIndex(perse_widget_t* widget);
 void FreeIndex(int index);
 perse_widget_t* LookupWidget(int index);

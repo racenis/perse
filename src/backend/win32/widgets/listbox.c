@@ -7,7 +7,32 @@
 #include <commctrl.h>
 
 void perse_ListBoxCreate(perse_widget_t* widget) {
+	int position_x = widget->actual_pos.x;
+	int position_y = widget->actual_pos.y;
+	perse_widget_t* w = parent_offset(widget, &position_x, &position_y);
 	
+	HWND hwnd = CreateWindowEx(
+		WS_EX_CLIENTEDGE,
+		"LISTBOX",
+		"",
+		WS_CHILD | WS_VISIBLE | WS_VSCROLL | LBS_NOTIFY,
+		position_x, position_y,
+		widget->current_size.w, widget->current_size.h,
+		w->system,
+		(HMENU)(long long)AllocateIndex(widget),
+		(HINSTANCE)GetWindowLongPtr(w->system, GWLP_HINSTANCE), 
+		NULL
+	);
+	
+	if (hwnd == NULL) {
+		perse_Log("ERROR WIN32:: LIST_BOX CreateWindow failed\n");
+		return;
+	}
+
+	widget->system = hwnd;
+	
+	HFONT font = (HFONT)GetStockObject(DEFAULT_GUI_FONT);
+	SendMessage(hwnd, WM_SETFONT, (WPARAM)font, TRUE);
 }
 
 void perse_ListBoxDestroy(perse_widget_t* widget) {

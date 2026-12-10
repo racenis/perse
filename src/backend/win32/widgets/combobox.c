@@ -7,7 +7,47 @@
 #include <commctrl.h>
 
 void perse_ComboBoxCreate(perse_widget_t* widget) {
+	int position_x = widget->actual_pos.x;
+	int position_y = widget->actual_pos.y;
+	perse_widget_t* w = parent_offset(widget, &position_x, &position_y);
 	
+	const char* text = "libperse combo box";
+	perse_prop_str(text, TEXT, widget, COMBO_BOX)
+	
+	int editable = 0;
+	perse_prop_bool(editable, ALLOW_EDIT, widget, COMBO_BOX)
+	
+	// the widget height includes the size of the dropdown menu, so
+	// we'll increase it just in case the user has incorrectly assumed
+	// that the height is of the widget itself
+	int height = widget->current_size.h;
+	if (height < 48) height += 48;
+	
+	HWND hwnd = CreateWindow(
+		WC_COMBOBOX,
+		"",
+		(editable ? CBS_DROPDOWN : CBS_DROPDOWNLIST) | CBS_HASSTRINGS | WS_CHILD | WS_OVERLAPPED | WS_VISIBLE,
+		position_x, position_y,
+		widget->current_size.w, height,
+		w->system,
+		(HMENU)(long long)AllocateIndex(widget),
+		(HINSTANCE)GetWindowLongPtr(w->system, GWLP_HINSTANCE), 
+		NULL
+	);
+	
+	if (hwnd == NULL) {
+		perse_Log("ERROR WIN32:: COMBO_BOX CreateWindow failed\n");
+		return;
+	}
+	
+	if (editable) {
+		SetWindowText(hwnd, text);
+	}
+	
+	widget->system = hwnd;
+	
+	HFONT font = (HFONT)GetStockObject(DEFAULT_GUI_FONT);
+	SendMessage(hwnd, WM_SETFONT, (WPARAM)font, TRUE);
 }
 
 void perse_ComboBoxDestroy(perse_widget_t* widget) {

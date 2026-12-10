@@ -74,12 +74,7 @@ PERSE_API int perse_impl_BackendShouldQuit() {
 	return should_quit;
 }
 
-// finds widget's window
-static perse_widget_t* window(perse_widget_t* widg) {
-	// TODO: instead of finding root widget, find one that is a WINDOW type
-	while (widg->parent) widg = widg->parent;
-	return widg;
-}
+
 
 // returns true for types that have a hwnd and widgets can be inserted into
 static int attachable(perse_widget_t* widg) {
@@ -98,14 +93,6 @@ static int attachable(perse_widget_t* widg) {
 // finds first ancestor widget that has a meaningful hwnd associated with it
 static perse_widget_t* parent(perse_widget_t* widg) {
 	while ((widg = widg->parent) && !attachable(widg));
-	return widg;
-}
-
-// finds if there exists an ancestor of a type
-static perse_widget_t* ancestor_of_type(perse_widget_t* widg, perse_type_t type) {
-	while (widg && widg->type != type) {
-		widg = widg->parent;
-	}
 	return widg;
 }
 
@@ -187,125 +174,6 @@ void recursive_hide(perse_widget_t* w) {
 	for (perse_widget_t* c = w->child; c; c = c->next){
 		recursive_hide(c);
 	} 
-}
-
-static void set_scrollbar(perse_widget_t* widget, int dir, int position) {
-	scroll_panel_data_t* data = (scroll_panel_data_t*)widget->data;
-	
-	if (dir == SB_HORZ && !data->horizontal) return;
-	if (dir == SB_VERT && !data->vertical) return;
-	
-	SCROLLINFO scroll_info = {sizeof(SCROLLINFO)};
-	scroll_info.fMask = SIF_POS;
-	scroll_info.nPos = position;
-	SetScrollInfo(widget->system, dir, &scroll_info, TRUE);
-	GetScrollInfo(widget->system, dir, &scroll_info);
-	
-	int delta = 0;
-	if (dir == SB_HORZ) {
-		delta = data->scroll_x - scroll_info.nPos;
-		if (delta == 0) return;
-		data->scroll_x = scroll_info.nPos;
-	} else {
-		delta = data->scroll_y - scroll_info.nPos;
-		if (delta == 0) return;
-		data->scroll_y = scroll_info.nPos;
-	}
-	
-	ScrollWindowEx(widget->system,
-				   dir == SB_HORZ ? delta : 0,
-				   dir == SB_VERT ? delta : 0,
-				   NULL, NULL, NULL, NULL,
-				   SW_SCROLLCHILDREN | SW_INVALIDATE | SW_ERASE);
-}
-
-static void process_scrollbar(perse_widget_t* widget, int dir, int scroll_type) {
-	SCROLLINFO info = {sizeof(SCROLLINFO)};
-	info.fMask = SIF_ALL;
-	GetScrollInfo(widget->system, dir, &info);
-	
-	int pos = info.nPos;
-	switch (scroll_type) {
-		case SB_LINEUP:		pos -= 20;				break;
-		case SB_LINEDOWN:	pos += 20;				break;
-		case SB_PAGEUP:		pos -= (int)info.nPage;	break;
-		case SB_PAGEDOWN:	pos += (int)info.nPage;	break;
-		case SB_THUMBTRACK:	pos = info.nTrackPos;	break;
-		case SB_TOP:		pos = info.nMin;		break;
-		case SB_BOTTOM:		pos = info.nMax;		break;
-		default: return;
-	}
-	
-	set_scrollbar(widget, dir, pos);
-}
-
-static void update_scrollbar(perse_widget_t* widget) {
-	scroll_panel_data_t* data = (scroll_panel_data_t*)widget->data;
-	
-	RECT rc;
-	GetClientRect(widget->system, &rc);
-	
-	SCROLLINFO info = {sizeof(SCROLLINFO)};
-	info.fMask = SIF_RANGE | SIF_PAGE;
-	info.nMin = 0;
-	
-	if (data->horizontal) {
-		info.nMax = data->width - 1;
-		info.nPage = rc.right;
-		SetScrollInfo(widget->system, SB_HORZ, &info, TRUE);
-	}
-	
-	GetClientRect(widget->system, &rc);
-	
-	if (data->vertical) {
-		info.nMax = data->height - 1;
-		info.nPage = rc.bottom;
-		SetScrollInfo(widget->system, SB_VERT, &info, TRUE);
-	}
-	
-	set_scrollbar(widget, SB_HORZ, GetScrollPos(widget->system, SB_HORZ));
-	set_scrollbar(widget, SB_VERT, GetScrollPos(widget->system, SB_VERT));
-}
-
-static LRESULT CALLBACK perse_ScrollPanelProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam) {
-	perse_widget_t *widget = (perse_widget_t*)GetWindowLongPtr(hwnd, GWLP_USERDATA);
-	
-	switch (uMsg) {
-	case WM_NCCREATE: {
-		CREATESTRUCTW* cs = (CREATESTRUCTW*)lParam;
-		SetWindowLongPtr(hwnd, GWLP_USERDATA, (LONG_PTR)cs->lpCreateParams);
-		break;
-	}
-	case WM_SIZE:
-		update_scrollbar(widget);
-		return 0;
-	case WM_HSCROLL:
-		process_scrollbar(widget, SB_HORZ, LOWORD(wParam));
-		return 0;
-	case WM_VSCROLL:
-		process_scrollbar(widget, SB_VERT, LOWORD(wParam));
-		return 0;
-	case WM_MOUSEWHEEL: {
-		scroll_panel_data_t* data = (scroll_panel_data_t*)widget->data;
-		
-		int step = MulDiv(GET_WHEEL_DELTA_WPARAM(wParam), 40, WHEEL_DELTA);
-		if (data->vertical) {
-			set_scrollbar(widget, SB_VERT, data->scroll_y - step);
-		} else {
-			set_scrollbar(widget, SB_HORZ, data->scroll_x - step);
-		}
-		
-		return 0;
-	}
-	case WM_LBUTTONDOWN:
-		SetFocus(hwnd);
-		return 0;
-	case WM_COMMAND:
-	case WM_NOTIFY:
-		return SendMessage(GetParent(hwnd), uMsg, wParam, lParam);
-	}
-	
-	return DefWindowProc(hwnd, uMsg, wParam, lParam);
 }
 
 static LRESULT CALLBACK perse_WindowProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam) {
@@ -589,37 +457,6 @@ static LRESULT CALLBACK perse_WindowProc(HWND hwnd, UINT uMsg, WPARAM wParam, LP
     return DefWindowProc(hwnd, uMsg, wParam, lParam);
 }
 
-LRESULT CALLBACK textbox_subclass_handler(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam, UINT_PTR uIdSubclass, DWORD_PTR dwRefData) {
-    perse_widget_t* widget = LookupWidget(GetDlgCtrlID(hwnd));
-	
-	switch (msg) {
-        case WM_KEYDOWN:
-            if (wParam == VK_RETURN) {
-				perse_property_t* p = prop(PERSE_NAME_ON_SUBMIT, widget);
-				if (p && p->type != PERSE_TYPE_CALLBACK) {
-					log("ERROR WIN32:: textbox_subclass_handler textbox on submit wrong type\n");
-				} else if (p) {
-					p->callback(widget, NULL);
-				}
-				
-                return 0;
-            }
-            break;
-            
-        case WM_CHAR:
-            if (wParam == VK_RETURN) {
-                return 0;
-            }
-            break;
-			
-		case WM_NCDESTROY:
-            RemoveWindowSubclass(hwnd, textbox_subclass_handler, uIdSubclass);
-            break;
-    }
-    
-	return DefSubclassProc(hwnd, msg, wParam, lParam);
-}
-
 PERSE_API void perse_impl_BackendCreateWidget(perse_widget_t* widget) {
 	switch (widget->type) {
 		case PERSE_WIDGET_INVALID:
@@ -714,705 +551,31 @@ PERSE_API void perse_impl_BackendCreateWidget(perse_widget_t* widget) {
 			
 			ShowWindow(hwnd, SW_NORMAL);
 		} break;
-		case PERSE_WIDGET_MENU_BAR: {
-			
-			if (widget->parent->type != PERSE_WIDGET_WINDOW) {
-				log("ERROR WIN32:: MENU_BAR not attach to window?\n");
-			}
-			
-			
-			
-			widget->system = CreateMenu();
-			SetMenu(widget->parent->system, widget->system);
-			DrawMenuBar(widget->parent->system);
-			
-		} break;
-		case PERSE_WIDGET_STATUS_BAR: {
-			perse_widget_t* w = window(widget);
-			
-			HWND hwnd = CreateWindow( 
-				STATUSCLASSNAME,
-				NULL,
-				WS_CHILD | WS_VISIBLE | SBARS_SIZEGRIP,
-				widget->actual_pos.x, widget->actual_pos.y,
-				widget->current_size.w, widget->current_size.h,
-				w->system,
-				(HMENU)(long long)AllocateIndex(widget),
-				(HINSTANCE)GetWindowLongPtr(w->system, GWLP_HINSTANCE), 
-				NULL
-			);
-			
-			if (hwnd == NULL) {
-				log("ERROR WIN32:: STATUS_BAR CreateWindow failed\n");
-				return;
-			}
-
-			//HFONT font = (HFONT)GetStockObject(DEFAULT_GUI_FONT);
-			//SendMessage(hwnd, WM_SETFONT, (WPARAM)font, TRUE);
-			
-			
-			
-			widget->system = hwnd;
-			
-		} break;
-		
-		
-		case PERSE_WIDGET_ITEM: {
-			if (!widget->parent) log("ERROR WIN32:: ITEM has no parent\n");
-			
-			perse_widget_t* parent = ancestor_of_type(widget, PERSE_WIDGET_MENU_BAR);
-			if (parent) {
-				const char* title = "list item";
-				perse_prop_str(title, TITLE, widget, ITEM)
-				
-				if (widget->parent->type == PERSE_WIDGET_MENU_BAR) {
-					widget->system = CreateMenu();
-					AppendMenu(widget->parent->system, MF_POPUP, (UINT_PTR)widget->system, title);
-				} else {
-					widget->system = (void*)(long long)1; // just any non-zero value
-					AppendMenu(widget->parent->system, MF_STRING, AllocateIndex(widget), title);
-				}
-
-				perse_widget_t* w = window(widget);
-				DrawMenuBar(w->system);
-				
-				break;
-			}
-			
-			
-			switch (widget->parent->type) {
-			case PERSE_WIDGET_LIST_BOX: {
-				perse_property_t* p = NULL;
-				
-				const char* title = "list item";
-				perse_prop_str(title, TITLE, widget, ITEM)
-				
-				void* listbox = widget->parent->system;
-				int index = index_in_parent(widget);
-				
-				int insert = SendMessage(listbox, LB_INSERTSTRING, (WPARAM)index, (LPARAM)title);
-				SendMessage(listbox, LB_SETITEMDATA, insert, (LPARAM)widget);
-				
-				// system needs to be set to non-null
-				widget->system = (void*)(long long)index + 1;
-			} break;
-			
-			case PERSE_WIDGET_COMBO_BOX: {
-				perse_property_t* p = NULL;
-				
-				const char* text = "combo box item";
-				perse_prop_str(text, TEXT, widget, ITEM)
-				
-				const char* parent_text = NULL;
-				perse_prop_str(parent_text, TEXT, widget->parent, ITEM)
-				
-				void* combobox = widget->parent->system;
-				int index = index_in_parent(widget);
-				
-				int insert = SendMessage(combobox, CB_INSERTSTRING, (WPARAM)index, (LPARAM)text);
-				SendMessage(combobox, CB_SETITEMDATA, insert, (LPARAM)widget);
-				
-				if (parent_text && strcmp(parent_text, text) == 0) {
-					SendMessage(combobox, CB_SETCURSEL, index, 0);
-				}
-				
-				// system needs to be set to non-null
-				widget->system = (void*)(long long)index + 1;
-			} break;
-
-			case PERSE_WIDGET_STATUS_BAR: {
-				perse_property_t* p = NULL;
-
-				int sizes[16];
-				int parts = 0;
-				int total = 0;
-				perse_widget_t* status = widget->parent->child;
-				while (status) {
-					// we're assuming that min size == max size (set like
-					// absolute width in the frontend)
-					sizes[parts] = total + status->constraint_size.min.w;
-					
-					total += status->constraint_size.min.w;
-					
-					// handle the case for stretching to rest of the window
-					if (status->constraint_size.min.w < 0) {
-						sizes[parts] = -1;
-					}
-					
-					status = status->next;
-					parts++;
-				}
-				
-				SendMessage(widget->parent->system, SB_SETPARTS, parts, (LPARAM)sizes);
-				
-				status = widget->parent->child;
-				for (int i = 0; status; i++, status = status->next) {
-					const char* title = "status item";
-					perse_prop_str(title, TITLE, status, ITEM)
-					
-					SendMessage(widget->parent->system, SB_SETTEXT, i, (LPARAM)title);
-				}
-
-				// system needs to be set to non-null
-				widget->system = (void*)(long long)1;
-			} break;
-			default:
-				log("ERROR WIN32:: ITEM parent unsupported type '%i'\n",
-					widget->parent->type);
-			}
-		} break;
-		
-		case PERSE_WIDGET_TAB_GROUP : {			
-			int position_x = widget->actual_pos.x;
-			int position_y = widget->actual_pos.y;
-			perse_widget_t* w = parent_offset(widget, &position_x, &position_y);
-			
-			HWND hwnd = CreateWindow( 
-				WC_TABCONTROL,
-				NULL,
-				WS_CHILD | WS_VISIBLE | WS_CLIPSIBLINGS,
-				position_x, position_y,
-				widget->current_size.w, widget->current_size.h,
-				w->system,
-				(HMENU)(long long)AllocateIndex(widget),
-				(HINSTANCE)GetWindowLongPtr(w->system, GWLP_HINSTANCE), 
-				NULL
-			);
-			
-			if (hwnd == NULL) {
-				log("ERROR WIN32:: TAB_GROUP CreateWindow failed\n");
-				return;
-			}
-
-			HFONT font = (HFONT)GetStockObject(DEFAULT_GUI_FONT);
-			SendMessage(hwnd, WM_SETFONT, (WPARAM)font, TRUE);
-			
-			// sets selected tab to default (hardcoded to zero)
-			TabCtrl_SetCurSel(hwnd, 0);
-			PostMessage(w->system, WM_NOTIFY, (long long)widget->data, 
-				(LPARAM)&(NMHDR){.hwndFrom = hwnd, .idFrom = (long long)widget->data, .code = TCN_SELCHANGE});
-			
-			widget->system = hwnd;
-		} break;
-		
-		case PERSE_WIDGET_TAB_PANEL: {
-			perse_property_t* p = NULL;
-			const char* title = "libperse tab";
-			perse_prop_str(title, TEXT, widget, TAB_PANEL)
-			
-			// TODO: do a check for parent type
-
-			TCITEM tie;
-            tie.mask = TCIF_TEXT;
-            
-            tie.pszText = (char*)title; // this should be read only???
-            TabCtrl_InsertItem(widget->parent->system, index_in_parent(widget), &tie);
-			
-			widget->system = (void*)(long long)1; // dummy value
-		} break;
-		
-		case PERSE_WIDGET_PANEL: {
-			perse_property_t* p = NULL;
-			int style_flags = 0;
-			if (p = prop(PERSE_NAME_BORDER_STYLE, widget)) {
-				if (p->type != PERSE_TYPE_INTEGER) {
-					log("ERROR WIN32:: PANEL property BORDER_STYLE not integer\n");
-				} else {
-					switch (p->integer) {
-						case PERSE_ENUM_STYLE_NONE:		style_flags = 0;				break;
-						case PERSE_ENUM_STYLE_ETCHED:	style_flags = SS_ETCHEDFRAME;	break;
-						case PERSE_ENUM_STYLE_SUNKEN:	style_flags = SS_SUNKEN;		break;
-						default:
-							log("ERROR WIN32:: PANEL property BORDER_STYLE invalid value '%i'\n", p->integer);
-					}
-					p->changed = 0;
-				}
-			}
-			
-			int position_x = widget->actual_pos.x;
-			int position_y = widget->actual_pos.y;
-			perse_widget_t* w = parent_offset(widget, &position_x, &position_y);
-			
-			HWND hwnd = CreateWindow(
-				"STATIC",
-				"",
-				WS_CHILD | WS_VISIBLE | style_flags,
-				position_x, position_y,
-				widget->current_size.w, widget->current_size.h,
-				w->system,
-				(HMENU)(long long)AllocateIndex(widget),
-				(HINSTANCE)GetWindowLongPtr(w->system, GWLP_HINSTANCE), 
-				NULL
-			);
-			
-			if (hwnd == NULL) {
-				log("ERROR WIN32:: PANEL CreateWindow failed\n");
-				return;
-			}
-			
-			widget->system = hwnd;
-		} break;
-		
-		case PERSE_WIDGET_GROUP_PANEL: {
-			const char* text = "libperse group panel";
-			perse_prop_str(text, TEXT, widget, GROUP_PANEL)
-			
-			int position_x = widget->actual_pos.x;
-			int position_y = widget->actual_pos.y;
-			perse_widget_t* w = parent_offset(widget, &position_x, &position_y);
-			
-			HWND hwnd = CreateWindow( 
-				"BUTTON",
-				text,
-				WS_VISIBLE | WS_CHILD | BS_GROUPBOX,
-				position_x, position_y,
-				widget->current_size.w, widget->current_size.h,
-				w->system,
-				(HMENU)(long long)AllocateIndex(widget),
-				(HINSTANCE)GetWindowLongPtr(w->system, GWLP_HINSTANCE), 
-				NULL
-			);
-			
-			if (hwnd == NULL) {
-				log("ERROR WIN32:: GROUP_PANEL CreateWindow failed\n");
-				return;
-			}
-
-			HFONT font = (HFONT)GetStockObject(DEFAULT_GUI_FONT);
-			SendMessage(hwnd, WM_SETFONT, (WPARAM)font, TRUE);
-			
-			widget->system = hwnd;
-		} break;
-		case PERSE_WIDGET_SCROLL_PANEL: {
-			static int registered_class = 0;
-			
-			// set up window class
-			static WNDCLASS wc = {};
-			
-			if (!registered_class) {
-				wc.lpfnWndProc   = perse_ScrollPanelProc;
-				wc.hInstance     = GetModuleHandle(NULL);
-				wc.hCursor = LoadCursor(NULL, IDC_ARROW);
-				wc.hbrBackground = (HBRUSH)(COLOR_3DFACE + 1);
-				wc.lpszClassName = "libperse Scroll Panel Class";
-
-				RegisterClass(&wc);
-				
-				registered_class = 1;
-			}
-			
-			perse_widget_t* container = widget->child;
-			if (container) {
-				if (container->next) {
-					log("ERROR WIN32:: SCROLL_PANEL multiple inner containers\n");
-				}
-			} else {
-				log("ERROR WIN32:: SCROLL_PANEL has no inner container\n");
-				container = widget;
-			}
-			
-			scroll_panel_data_t* state = malloc(sizeof(scroll_panel_data_t));
-			state->width = container->current_size.w;
-			state->height = container->current_size.h;
-			state->scroll_x = 0;
-			state->scroll_y = 0;
-			state->horizontal = container->current_size.w > widget->current_size.w;
-			state->vertical = container->current_size.h > widget->current_size.h;
-			state->index = AllocateIndex(widget);
-			
-			int position_x = widget->actual_pos.x;
-			int position_y = widget->actual_pos.y;
-			perse_widget_t* w = parent_offset(widget, &position_x, &position_y);
-			
-			int scroll_flags = 0;
-			if (state->horizontal) scroll_flags |= WS_HSCROLL;
-			if (state->vertical) scroll_flags |= WS_VSCROLL;
-			
-			HWND hwnd = CreateWindowEx(
-				WS_EX_CONTROLPARENT | WS_EX_CLIENTEDGE,
-				"libperse Scroll Panel Class",
-				NULL,
-				WS_CHILD | WS_VISIBLE | scroll_flags | WS_CLIPCHILDREN,
-				position_x, position_y,
-				widget->current_size.w, widget->current_size.h,
-				w->system,
-				(HMENU)(long long)state->index,
-				(HINSTANCE)GetWindowLongPtr(w->system, GWLP_HINSTANCE), 
-				widget
-			);
-			
-			if (hwnd == NULL) {
-				log("ERROR WIN32:: SCROLL_PANEL CreateWindowEx failed\n");
-				return;
-			}
-			
-			widget->system = hwnd;
-			widget->data = state;
-			
-			update_scrollbar(widget);
-		} break;
-		
-		case PERSE_WIDGET_ARROW_BUTTON: {
-			int position_x = widget->actual_pos.x;
-			int position_y = widget->actual_pos.y;
-			perse_widget_t* w = parent_offset(widget, &position_x, &position_y);
-			
-			HWND hwnd = CreateWindow( 
-				"BUTTON",
-				"",
-				WS_TABSTOP | WS_VISIBLE | WS_CHILD | BS_OWNERDRAW,
-				position_x, position_y,
-				widget->current_size.w, widget->current_size.h,
-				w->system,
-				(HMENU)(long long)AllocateIndex(widget),
-				(HINSTANCE)GetWindowLongPtr(w->system, GWLP_HINSTANCE), 
-				NULL
-			);
-			
-			if (hwnd == NULL) {
-				log("ERROR WIN32:: ARROW_BUTTON CreateWindow failed\n");
-				return;
-			}
-
-			HFONT font = (HFONT)GetStockObject(DEFAULT_GUI_FONT);
-			SendMessage(hwnd, WM_SETFONT, (WPARAM)font, TRUE);
-			
-			widget->system = hwnd;
-		} break;
-		case PERSE_WIDGET_TEXT_BUTTON: {
-			perse_TextButtonCreate(widget);
-		} break;
-		case PERSE_WIDGET_IMAGE_BUTTON: {
-			// TODO: implement
-			
-			/*
-			
-			*/
-			
-		} break;
-		
-		case PERSE_WIDGET_CHECK_BOX: {
-			const char* text = "libperse checkbox";
-			perse_prop_str(text, TEXT, widget, CHECK_BOX)
-			
-			int selected = 0;
-			perse_prop_bool(selected, SELECTED, widget, CHECK_BOX)
-			
-			int position_x = widget->actual_pos.x;
-			int position_y = widget->actual_pos.y;
-			perse_widget_t* w = parent_offset(widget, &position_x, &position_y);
-			
-			HWND hwnd = CreateWindow( 
-				"BUTTON",
-				text,
-				WS_TABSTOP | WS_VISIBLE | WS_CHILD | BS_AUTOCHECKBOX,
-				position_x, position_y,
-				widget->current_size.w, widget->current_size.h,
-				w->system,
-				(HMENU)(long long)AllocateIndex(widget),
-				(HINSTANCE)GetWindowLongPtr(w->system, GWLP_HINSTANCE), 
-				NULL
-			);
-			
-			if (hwnd == NULL) {
-				log("ERROR WIN32:: CHECK_BOX CreateWindow failed\n");
-				return;
-			}
-
-			HFONT font = (HFONT)GetStockObject(DEFAULT_GUI_FONT);
-			SendMessage(hwnd, WM_SETFONT, (WPARAM)font, TRUE);
-			
-			if (selected) {
-				SendMessage(hwnd, BM_SETCHECK, BST_CHECKED, 0);
-			} else {
-				SendMessage(hwnd, BM_SETCHECK, BST_UNCHECKED, 0);
-			}
-			
-			widget->system = hwnd;
-		} break;
-		
-		case PERSE_WIDGET_RADIO_BUTTON: {
-			perse_property_t* p = NULL;
-			const char* text = "libperse radio button";
-			perse_prop_str(text, TEXT, widget, RADIO_BUTTON)
-			
-			int selected = 0;
-			perse_prop_bool(selected, SELECTED, widget, RADIO_BUTTON)
-			
-			int position_x = widget->actual_pos.x;
-			int position_y = widget->actual_pos.y;
-			perse_widget_t* w = parent_offset(widget, &position_x, &position_y);
-			
-			HWND hwnd = CreateWindow( 
-				"BUTTON",
-				text,
-				WS_TABSTOP | WS_VISIBLE | WS_CHILD | BS_AUTORADIOBUTTON,
-				position_x, position_y,
-				widget->current_size.w, widget->current_size.h,
-				w->system,
-				(HMENU)(long long)AllocateIndex(widget),
-				(HINSTANCE)GetWindowLongPtr(w->system, GWLP_HINSTANCE), 
-				NULL
-			);
-			
-			if (hwnd == NULL) {
-				log("ERROR WIN32:: RADIO_BUTTON CreateWindow failed\n");
-				return;
-			}
-
-			HFONT font = (HFONT)GetStockObject(DEFAULT_GUI_FONT);
-			SendMessage(hwnd, WM_SETFONT, (WPARAM)font, TRUE);
-			
-			if (selected) {
-				SendMessage(hwnd, BM_SETCHECK, BST_CHECKED, 0);
-			} else {
-				SendMessage(hwnd, BM_SETCHECK, BST_UNCHECKED, 0);
-			}
-			
-			widget->system = hwnd;
-		} break;
-		
-		case PERSE_WIDGET_COMBO_BOX: {
-			int position_x = widget->actual_pos.x;
-			int position_y = widget->actual_pos.y;
-			perse_widget_t* w = parent_offset(widget, &position_x, &position_y);
-			
-			const char* text = "libperse combo box";
-			perse_prop_str(text, TEXT, widget, COMBO_BOX)
-			
-			int editable = 0;
-			perse_prop_bool(editable, ALLOW_EDIT, widget, COMBO_BOX)
-			
-			// the widget height includes the size of the dropdown menu, so
-			// we'll increase it just in case the user has incorrectly assumed
-			// that the height is of the widget itself
-			int height = widget->current_size.h;
-			if (height < 48) height += 48;
-			
-			HWND hwnd = CreateWindow(
-				WC_COMBOBOX,
-				"",
-				(editable ? CBS_DROPDOWN : CBS_DROPDOWNLIST) | CBS_HASSTRINGS | WS_CHILD | WS_OVERLAPPED | WS_VISIBLE,
-				position_x, position_y,
-				widget->current_size.w, height,
-				w->system,
-				(HMENU)(long long)AllocateIndex(widget),
-				(HINSTANCE)GetWindowLongPtr(w->system, GWLP_HINSTANCE), 
-				NULL
-			);
-			
-			if (hwnd == NULL) {
-				log("ERROR WIN32:: COMBO_BOX CreateWindow failed\n");
-				return;
-			}
-			
-			if (editable) {
-				SetWindowText(hwnd, text);
-			}
-			
-			widget->system = hwnd;
-			
-			HFONT font = (HFONT)GetStockObject(DEFAULT_GUI_FONT);
-			SendMessage(hwnd, WM_SETFONT, (WPARAM)font, TRUE);
-			
-		} break;
-		case PERSE_WIDGET_LIST_BOX: {			
-			int position_x = widget->actual_pos.x;
-			int position_y = widget->actual_pos.y;
-			perse_widget_t* w = parent_offset(widget, &position_x, &position_y);
-			
-			HWND hwnd = CreateWindowEx(
-				WS_EX_CLIENTEDGE,
-				"LISTBOX",
-				"",
-				WS_CHILD | WS_VISIBLE | WS_VSCROLL | LBS_NOTIFY,
-				position_x, position_y,
-				widget->current_size.w, widget->current_size.h,
-				w->system,
-				(HMENU)(long long)AllocateIndex(widget),
-				(HINSTANCE)GetWindowLongPtr(w->system, GWLP_HINSTANCE), 
-				NULL
-			);
-			
-			if (hwnd == NULL) {
-				log("ERROR WIN32:: LIST_BOX CreateWindow failed\n");
-				return;
-			}
-
-			widget->system = hwnd;
-			
-			HFONT font = (HFONT)GetStockObject(DEFAULT_GUI_FONT);
-			SendMessage(hwnd, WM_SETFONT, (WPARAM)font, TRUE);
-			
-		} break;
-		
-		case PERSE_WIDGET_TEXT_AREA:
-		case PERSE_WIDGET_TEXT_BOX: {
-			const char* text = "libperse textbox";
-			perse_prop_str(text, TEXT, widget, TEXT_BOX)
-			
-			int position_x = widget->actual_pos.x;
-			int position_y = widget->actual_pos.y;
-			perse_widget_t* w = parent_offset(widget, &position_x, &position_y);
-			
-			int field_flags = 0;
-			
-			if (widget->type == PERSE_WIDGET_TEXT_BOX) {
-				field_flags = ES_AUTOHSCROLL;
-			} else {
-				field_flags = ES_MULTILINE | ES_AUTOVSCROLL | WS_VSCROLL | ES_WANTRETURN;
-			}
-			
-			HWND hwnd = CreateWindowEx( 
-				WS_EX_CLIENTEDGE,
-				"EDIT",
-				text,
-				WS_CHILD | WS_VISIBLE | WS_BORDER | field_flags,
-				position_x, position_y,
-				widget->current_size.w, widget->current_size.h,
-				w->system,
-				(HMENU)(long long)AllocateIndex(widget),
-				(HINSTANCE)GetWindowLongPtr(w->system, GWLP_HINSTANCE), 
-				NULL
-			);
-			
-			if (hwnd == NULL) {
-				log("ERROR WIN32:: TEXT_BOX CreateWindow failed\n");
-				return;
-			}
-
-			if (widget->type == PERSE_WIDGET_TEXT_BOX) {
-				SetWindowSubclass(hwnd, textbox_subclass_handler, 0, 0);
-			}
-			
-			HFONT font = (HFONT)GetStockObject(DEFAULT_GUI_FONT);
-			SendMessage(hwnd, WM_SETFONT, (WPARAM)font, TRUE);
-			
-			widget->system = hwnd;
-			
-			log ("finished text box\n");
-			
-		} break;
-		
-		case PERSE_WIDGET_LABEL: {
-			const char* title = "libperse label";
-			perse_prop_str(title, TEXT, widget, LABEL)
-			
-			int position_x = widget->actual_pos.x;
-			int position_y = widget->actual_pos.y;
-			perse_widget_t* w = parent_offset(widget, &position_x, &position_y);
-			
-			HWND hwnd = CreateWindow( 
-				"STATIC",
-				title,
-				WS_CHILD | WS_VISIBLE,
-				position_x, position_y,
-				widget->current_size.w, widget->current_size.h,
-				w->system,
-				(HMENU)(long long)AllocateIndex(widget),
-				(HINSTANCE)GetWindowLongPtr(w->system, GWLP_HINSTANCE), 
-				NULL
-			);
-			
-			if (hwnd == NULL) {
-				log("ERROR WIN32:: LABEL CreateWindow failed\n");
-				return;
-			}
-
-			HFONT font = (HFONT)GetStockObject(DEFAULT_GUI_FONT);
-			SendMessage(hwnd, WM_SETFONT, (WPARAM)font, TRUE);
-			
-			widget->system = hwnd;
-		} break;
-		
-		case PERSE_WIDGET_DATE_PICKER: {
-			// TODO: implement
-			
-			/*
-			
-			*/
-			
-		} break;
-		case PERSE_WIDGET_IP_ADDRESS_PICKER: {
-			// TODO: implement
-			
-			/*
-			
-			*/
-			
-		} break;
-		
-		case PERSE_WIDGET_IMAGE: {
-			// TODO: implement
-			
-			/*
-			
-			*/
-			
-		} break;
-		case PERSE_WIDGET_CANVAS: {
-			// TODO: implement
-			
-			/*
-			
-			*/
-			
-		} break;
-		
-		case PERSE_WIDGET_PROGRESS_BAR: {
-			int range = 0;
-			int progress = 0;
-			
-			perse_prop_int(range, RANGE, widget, PROGRESS_BAR)
-			perse_prop_int(progress, PROGRESS, widget, PROGRESS_BAR)
-			
-			int position_x = widget->actual_pos.x;
-			int position_y = widget->actual_pos.y;
-			perse_widget_t* w = parent_offset(widget, &position_x, &position_y);
-			
-			HWND hwnd = CreateWindowEx(
-				0,
-				PROGRESS_CLASS,
-				NULL,
-				WS_CHILD | WS_VISIBLE | PBS_SMOOTH,
-				position_x, position_y,
-				widget->current_size.w, widget->current_size.h,
-				w->system,
-				(HMENU)(long long)AllocateIndex(widget),
-				(HINSTANCE)GetWindowLongPtr(w->system, GWLP_HINSTANCE), 
-				NULL
-			);
-			
-			if (hwnd == NULL) {
-				log("ERROR WIN32:: PROGRESS_BAR CreateWindow failed\n");
-				return;
-			}
-
-			log("setting poggers %i to %i!!\n", range, progress);
-			SendMessage(hwnd, PBM_SETRANGE32, 0, range);
-			SendMessage(hwnd, PBM_SETPOS, progress, 0);
-
-			widget->system = hwnd;
-		} break;
-		case PERSE_WIDGET_PROPERTY_LIST: {
-			// TODO: implement
-			
-			/*
-			
-			*/
-			
-		} break;
-		
-		case PERSE_WIDGET_TREE_VIEW: {
-			// TODO: implement
-			
-			/*
-			
-			*/
-			
-		} break;
-		
-		
+		case PERSE_WIDGET_MENU_BAR:			perse_MenuBarCreate(widget);		return;
+		case PERSE_WIDGET_STATUS_BAR:		perse_StatusBarCreate(widget);		return;
+		case PERSE_WIDGET_ITEM:				perse_ItemCreate(widget);			return;
+		case PERSE_WIDGET_TAB_GROUP:		perse_TabGroupCreate(widget);		return;
+		case PERSE_WIDGET_TAB_PANEL:		perse_TabPanelCreate(widget);		return;
+		case PERSE_WIDGET_PANEL:			perse_PanelCreate(widget);			return;
+		case PERSE_WIDGET_GROUP_PANEL:		perse_GroupPanelCreate(widget);		return;
+		case PERSE_WIDGET_SCROLL_PANEL:		perse_ScrollPanelCreate(widget);	return;
+		case PERSE_WIDGET_ARROW_BUTTON:		perse_ArrowButtonCreate(widget);	return;
+		case PERSE_WIDGET_TEXT_BUTTON:		perse_TextButtonCreate(widget);		return;
+		case PERSE_WIDGET_IMAGE_BUTTON:											return;
+		case PERSE_WIDGET_CHECK_BOX:		perse_CheckBoxCreate(widget);		return;
+		case PERSE_WIDGET_RADIO_BUTTON:		perse_RadioButtonCreate(widget);	return;
+		case PERSE_WIDGET_COMBO_BOX:		perse_ComboBoxCreate(widget);		return;
+		case PERSE_WIDGET_LIST_BOX:			perse_ListBoxCreate(widget);		return;
+		case PERSE_WIDGET_TEXT_AREA:		perse_TextAreaCreate(widget);		return;
+		case PERSE_WIDGET_TEXT_BOX:			perse_TextBoxCreate(widget);		return;
+		case PERSE_WIDGET_LABEL:			perse_LabelCreate(widget);			return;
+		case PERSE_WIDGET_DATE_PICKER:											return;
+		case PERSE_WIDGET_IP_ADDRESS_PICKER:									return;
+		case PERSE_WIDGET_IMAGE:												return;
+		case PERSE_WIDGET_CANVAS:												return;
+		case PERSE_WIDGET_PROGRESS_BAR:		perse_ProgressBarCreate(widget);	return;
+		case PERSE_WIDGET_PROPERTY_LIST:										return;
+		case PERSE_WIDGET_TREE_VIEW:											return;
 	}
 }
 
@@ -1433,44 +596,33 @@ PERSE_API void perse_impl_BackendDestroyWidget(perse_widget_t* widget) {
 			break;
 				
 		case PERSE_WIDGET_ITEM:				perse_ItemDestroy(widget);			return;
+		case PERSE_WIDGET_SCROLL_PANEL:		perse_ScrollPanelDestroy(widget);	return;
+		case PERSE_WIDGET_WINDOW:			perse_WindowDestroy(widget);		return;
 		
 		case PERSE_WIDGET_TAB_PANEL:
 			// doesn't have a win32 control attached
 			break;
-			
-		case PERSE_WIDGET_SCROLL_PANEL:		perse_ScrollPanelDestroy(widget);	return;
-		case PERSE_WIDGET_WINDOW:			perse_WindowDestroy(widget);		return;
-		
+				
 		case PERSE_WIDGET_MENU_BAR:
 			// TODO: implement
 			break;
 		case PERSE_WIDGET_STATUS_BAR:
-		
-		
 		case PERSE_WIDGET_TAB_GROUP:
-		
 		case PERSE_WIDGET_PANEL:
 		case PERSE_WIDGET_GROUP_PANEL:
-		
 		case PERSE_WIDGET_ARROW_BUTTON:
 		case PERSE_WIDGET_TEXT_BUTTON:
 		case PERSE_WIDGET_IMAGE_BUTTON:
 		case PERSE_WIDGET_COMBO_BOX:
-		
 		case PERSE_WIDGET_TEXT_AREA:
 		case PERSE_WIDGET_TEXT_BOX:
-		
 		case PERSE_WIDGET_LABEL:
-		
 		case PERSE_WIDGET_DATE_PICKER:
 		case PERSE_WIDGET_IP_ADDRESS_PICKER:
-		
 		case PERSE_WIDGET_IMAGE:
 		case PERSE_WIDGET_CANVAS:
-		
 		case PERSE_WIDGET_PROGRESS_BAR:
 		case PERSE_WIDGET_PROPERTY_LIST:
-		
 		case PERSE_WIDGET_TREE_VIEW:
 		default:
 			if (!widget->system) log("ERROR WIN32:: widg t %i no system??\n", widget->type);
@@ -1503,40 +655,28 @@ PERSE_API void perse_impl_BackendSetProperty(perse_widget_t* widget, perse_prope
 			return;
 		
 		case PERSE_WIDGET_WINDOW:															return;
-			// TODO: implement
 		case PERSE_WIDGET_MENU_BAR:															return;
 		case PERSE_WIDGET_STATUS_BAR:														return;
-		
 		case PERSE_WIDGET_TAB_PANEL:			perse_TabPanelSetProperty(widget, p);		return;
-		
-		
 		case PERSE_WIDGET_ITEM:					perse_ItemSetProperty(widget, p);			return;
-		
 		case PERSE_WIDGET_PANEL:				perse_PanelSetProperty(widget, p);			return;
 		case PERSE_WIDGET_GROUP_PANEL:			perse_GroupPanelSetProperty(widget, p);		return;
 		case PERSE_WIDGET_SCROLL_PANEL:														return;
-		
 		case PERSE_WIDGET_ARROW_BUTTON:			perse_ArrowButtonSetProperty(widget, p);	return;
 		case PERSE_WIDGET_TEXT_BUTTON:			perse_TextButtonSetProperty(widget, p);		return;
 		case PERSE_WIDGET_IMAGE_BUTTON:														return;
 		case PERSE_WIDGET_CHECK_BOX:			perse_CheckBoxSetProperty(widget, p);		return;
 		case PERSE_WIDGET_RADIO_BUTTON:			perse_RadioButtonSetProperty(widget, p);	return;
 		case PERSE_WIDGET_COMBO_BOX:			perse_ComboBoxSetProperty(widget, p);		return;
-		
 		case PERSE_WIDGET_TEXT_AREA:			perse_TextBoxSetProperty(widget, p);		return;
 		case PERSE_WIDGET_TEXT_BOX:				perse_TextAreaSetProperty(widget, p);		return;
-		
 		case PERSE_WIDGET_LABEL:				perse_LabelSetProperty(widget,  p);			return;
-		
 		case PERSE_WIDGET_DATE_PICKER:														return;
 		case PERSE_WIDGET_IP_ADDRESS_PICKER:												return;
-		
 		case PERSE_WIDGET_IMAGE:															return;
 		case PERSE_WIDGET_CANVAS:															return;
-		
 		case PERSE_WIDGET_PROGRESS_BAR:			perse_ProgressBarSetProperty(widget, p);	return;
 		case PERSE_WIDGET_PROPERTY_LIST:													return;
-		
 		case PERSE_WIDGET_TREE_VIEW:														return;
 	}
 }
@@ -1574,6 +714,8 @@ PERSE_API void perse_impl_BackendSetSizePos(perse_widget_t* widget) {
 		case PERSE_WIDGET_TEXT_AREA:
 		case PERSE_WIDGET_TEXT_BOX:
 		case PERSE_WIDGET_TAB_GROUP:
+		case PERSE_WIDGET_PROGRESS_BAR:
+		case PERSE_WIDGET_COMBO_BOX:
 		case PERSE_WIDGET_LABEL: {
 			int position_x = widget->actual_pos.x;
 			int position_y = widget->actual_pos.y;
@@ -1588,19 +730,12 @@ PERSE_API void perse_impl_BackendSetSizePos(perse_widget_t* widget) {
 		} break;
 		
 		// unimplemented
-		case PERSE_WIDGET_COMBO_BOX:
-		
 		case PERSE_WIDGET_IMAGE_BUTTON:
-		
 		case PERSE_WIDGET_DATE_PICKER:
 		case PERSE_WIDGET_IP_ADDRESS_PICKER:
-		
 		case PERSE_WIDGET_IMAGE:
 		case PERSE_WIDGET_CANVAS:
-		
-		case PERSE_WIDGET_PROGRESS_BAR:
 		case PERSE_WIDGET_PROPERTY_LIST:
-		
 		case PERSE_WIDGET_TREE_VIEW:
 	}
 }

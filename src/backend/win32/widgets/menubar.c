@@ -7,7 +7,13 @@
 #include <commctrl.h>
 
 void perse_MenuBarCreate(perse_widget_t* widget) {
+	if (widget->parent->type != PERSE_WIDGET_WINDOW) {
+		perse_Log("ERROR WIN32:: MENU_BAR not attach to window?\n");
+	}
 	
+	widget->system = CreateMenu();
+	SetMenu(widget->parent->system, widget->system);
+	DrawMenuBar(widget->parent->system);
 }
 
 void perse_MenuBarDestroy(perse_widget_t* widget) {

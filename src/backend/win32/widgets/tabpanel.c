@@ -7,7 +7,19 @@
 #include <commctrl.h>
 
 void perse_TabPanelCreate(perse_widget_t* widget) {
-	
+	perse_property_t* p = NULL;
+	const char* title = "libperse tab";
+	perse_prop_str(title, TEXT, widget, TAB_PANEL)
+
+	// TODO: do a check for parent type
+
+	TCITEM tie;
+	tie.mask = TCIF_TEXT;
+
+	tie.pszText = (char*)title; // this should be read only???
+	TabCtrl_InsertItem(widget->parent->system, index_in_parent(widget), &tie);
+
+	widget->system = (void*)(long long)1; // dummy value
 }
 
 void perse_TabPanelDestroy(perse_widget_t* widget) {
