@@ -4,6 +4,7 @@
 #include <stddef.h>
 
 extern void (*perse_Log)(const char* fmt, ...);
+extern int should_quit;
 
 // finds a given property
 static perse_property_t* prop(perse_name_t name, perse_widget_t* widg) {
