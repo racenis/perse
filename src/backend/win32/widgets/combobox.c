@@ -70,5 +70,44 @@ void perse_ComboBoxSetSizePos(perse_widget_t* widget) {
 }
 
 void perse_ComboBoxProcessCommand(perse_widget_t* widget, int wmEvent, long long wParam, long long lParam) {
-	
+	switch (wmEvent) {
+		case CBN_SELCHANGE: {
+			int index = SendMessage(widget->system, CB_GETCURSEL, 0, 0);
+			
+			perse_property_t* p = prop(PERSE_NAME_ON_CLICK, widget);
+			if (p && p->type != PERSE_TYPE_CALLBACK) {
+				perse_Log("ERROR WIN32:: perse_WindowProc combobox on click wrong type\n");
+				break;
+			} else if (p) {
+				p->callback(widget, NULL);
+			}
+			
+			if (index < 0) break;
+			
+			perse_widget_t* child = child_from_index(widget, index);
+			
+			p = prop(PERSE_NAME_ON_CLICK, child);
+			if (p && p->type != PERSE_TYPE_CALLBACK) {
+				perse_Log("ERROR WIN32:: perse_WindowProc combobox on click wrong type\n");
+			} else if (p) {
+				p->callback(child, NULL);
+			}
+		
+		} break;
+		
+		case CBN_EDITCHANGE: {
+			char text_string[256];
+				GetWindowText(widget->system, text_string, sizeof(text_string));
+				perse_property_t* text = perse_CreatePropertyString(text_string);
+				
+				perse_property_t* p = prop(PERSE_NAME_ON_CHANGE, widget);
+				if (p && p->type != PERSE_TYPE_CALLBACK) {
+					perse_Log("ERROR WIN32:: perse_WindowProc COMBO_BOX ON_CHANGE wrong type\n");
+				} else if (p) {
+					p->callback(widget, text);
+				}
+				
+				perse_DestroyProperty(text);
+		} break;
+	} 
 }

@@ -51,3 +51,35 @@ void perse_ArrowButtonSetSizePos(perse_widget_t* widget) {
 void perse_ArrowButtonProcessCommand(perse_widget_t* widget, int wmEvent, long long wParam, long long lParam) {
 	
 }
+
+int perse_ArrowButtonProcessDraw(perse_widget_t* widget, int wmEvent, long long wParam, long long lParam) {
+	LPDRAWITEMSTRUCT draw = (LPDRAWITEMSTRUCT)lParam;
+	
+	if (draw->CtlType != ODT_BUTTON) return FALSE;
+	
+	int style = 0;
+	perse_prop_int(style, DIRECTION_STYLE, widget, ARROW_BUTTON)
+	
+	int style_flags = 0;
+	switch (style) {
+		case PERSE_ENUM_STYLE_UP:		style_flags = DFCS_SCROLLUP;	break;
+		case PERSE_ENUM_STYLE_DOWN:		style_flags = DFCS_SCROLLDOWN;	break;
+		case PERSE_ENUM_STYLE_LEFT:		style_flags = DFCS_SCROLLLEFT;	break;
+		case PERSE_ENUM_STYLE_RIGHT:	style_flags = DFCS_SCROLLRIGHT;	break;
+		default: return FALSE;
+	}
+	
+	if (draw->itemState & ODS_SELECTED)	style_flags |= DFCS_PUSHED;
+	if (draw->itemState & ODS_DISABLED)	style_flags |= DFCS_INACTIVE;
+	if (draw->itemState & ODS_FOCUS)	style_flags |= DFCS_HOT;
+	
+	FillRect(draw->hDC, &draw->rcItem, (HBRUSH)(COLOR_BTNFACE + 1));
+	DrawFrameControl(draw->hDC, &draw->rcItem, DFC_SCROLL, style_flags);
+	
+	if (draw->itemState & ODS_FOCUS) {
+		InflateRect(&draw->rcItem, -2, -2);
+		DrawFocusRect(draw->hDC, &draw->rcItem);
+	}
+	
+	return TRUE;
+}

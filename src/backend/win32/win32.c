@@ -74,8 +74,6 @@ PERSE_API int perse_impl_BackendShouldQuit() {
 	return should_quit;
 }
 
-
-
 // returns true for types that have a hwnd and widgets can be inserted into
 static int attachable(perse_widget_t* widg) {
 	switch (widg->type) {
@@ -95,17 +93,6 @@ static perse_widget_t* parent(perse_widget_t* widg) {
 	while ((widg = widg->parent) && !attachable(widg));
 	return widg;
 }
-
-// finds a child widget from an index
-static perse_widget_t* child_from_index(perse_widget_t* parent, int index) {
-	perse_widget_t* child = parent->child;
-	for (int i = 0; child && i <= index; i++, child = child->next) {
-		if (i == index) return child;
-	}
-	
-	return NULL;
-}
-
 
 typedef struct {
 	perse_widget_t* widget;
@@ -162,23 +149,7 @@ perse_widget_t* LookupWidget(int index) {
 	return win32_widgets[index].widget;
 }
 
-void recursive_show(perse_widget_t* w) {
-	if (w->system) ShowWindow(w->system, SW_SHOW);
-	for (perse_widget_t* c = w->child; c; c = c->next){
-		recursive_show(c);
-	} 
-}
-
-void recursive_hide(perse_widget_t* w) {
-	if (w->system) ShowWindow(w->system, SW_HIDE);
-	for (perse_widget_t* c = w->child; c; c = c->next){
-		recursive_hide(c);
-	} 
-}
-
 static LRESULT CALLBACK perse_WindowProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam) {
-	//log("WIN32:: received %hx\n", uMsg);
-	
     switch (uMsg) {
 	case WM_COMMAND: {
 		int wmId = LOWORD(wParam);
@@ -190,142 +161,21 @@ static LRESULT CALLBACK perse_WindowProc(HWND hwnd, UINT uMsg, WPARAM wParam, LP
 		if (!widget->system) break;
 		
 		switch (widget->type) {
-			
-			// button events
 			case PERSE_WIDGET_ARROW_BUTTON:
 			case PERSE_WIDGET_TEXT_BUTTON:
-				perse_TextButtonProcessCommand(widget, wmEvent, wParam, lParam);
-			break;
-			
-			
-			// checkbox events
+				perse_TextButtonProcessCommand(widget, wmEvent, wParam, lParam);	break;
 			case PERSE_WIDGET_CHECK_BOX:
-			switch (wmEvent) {
-				case BN_CLICKED: {
-					perse_property_t* p = prop(PERSE_NAME_ON_CLICK, widget);
-					if (!p) {
-						log("ERROR WIN32:: perse_WindowProc button on click missing\n");
-					} else if (p->type != PERSE_TYPE_CALLBACK) {
-						log("ERROR WIN32:: perse_WindowProc button on click wrong type\n");
-					} else {
-						p->callback(widget, NULL);
-						
-						LRESULT state = SendMessage((HWND)lParam, BM_GETCHECK, 0, 0);
-						if (state == BST_CHECKED) {
-							// we could call with a bool?
-						}
-					}
-				} break;
-			} break;
-	
-			// radio button events
+				perse_CheckBoxProcessCommand(widget, wmEvent, wParam, lParam);		break;
 			case PERSE_WIDGET_RADIO_BUTTON:
-			switch (wmEvent) {
-				case BN_CLICKED: {
-					perse_property_t* p = prop(PERSE_NAME_ON_CLICK, widget);
-					if (!p) {
-						log("ERROR WIN32:: perse_WindowProc button on click missing\n");
-					} else if (p->type != PERSE_TYPE_CALLBACK) {
-						log("ERROR WIN32:: perse_WindowProc button on click wrong type\n");
-					} else {
-						p->callback(widget, NULL);
-					}
-				} break;
-			} break;
-	
-			// listbox events
+				perse_RadioButtonProcessCommand(widget, wmEvent, wParam, lParam);	break;
 			case PERSE_WIDGET_LIST_BOX:
-			switch (wmEvent) {
-				case LBN_SELCHANGE: {
-					int index = SendMessage(widget->system, LB_GETCURSEL, 0, 0);
-					
-					perse_property_t* p = prop(PERSE_NAME_ON_CLICK, widget);
-					if (p && p->type != PERSE_TYPE_CALLBACK) {
-						log("ERROR WIN32:: perse_WindowProc listbox on click wrong type\n");
-						break;
-					} else if(p) {
-						p->callback(widget, NULL);
-					}
-					
-					if (index < 0) break;
-					
-					perse_widget_t* child = child_from_index(widget, index);
-					
-					p = prop(PERSE_NAME_ON_CLICK, child);
-					if (p && p->type != PERSE_TYPE_CALLBACK) {
-						log("ERROR WIN32:: perse_WindowProc listbox on click wrong type\n");
-					} else if (p) {
-						p->callback(child, NULL);
-					}
-				
-				} break;
-			} break;
-			
-			// combobox events
+				perse_ListBoxProcessCommand(widget, wmEvent, wParam, lParam);		break;
 			case PERSE_WIDGET_COMBO_BOX:
-			switch (wmEvent) {
-				case CBN_SELCHANGE: {
-					int index = SendMessage(widget->system, CB_GETCURSEL, 0, 0);
-					
-					perse_property_t* p = prop(PERSE_NAME_ON_CLICK, widget);
-					if (p && p->type != PERSE_TYPE_CALLBACK) {
-						log("ERROR WIN32:: perse_WindowProc combobox on click wrong type\n");
-						break;
-					} else if (p) {
-						p->callback(widget, NULL);
-					}
-					
-					if (index < 0) break;
-					
-					perse_widget_t* child = child_from_index(widget, index);
-					
-					p = prop(PERSE_NAME_ON_CLICK, child);
-					if (p && p->type != PERSE_TYPE_CALLBACK) {
-						log("ERROR WIN32:: perse_WindowProc combobox on click wrong type\n");
-					} else if (p) {
-						p->callback(child, NULL);
-					}
-				
-				} break;
-				
-				case CBN_EDITCHANGE: {
-					char text_string[256];
-						GetWindowText(widget->system, text_string, sizeof(text_string));
-						perse_property_t* text = perse_CreatePropertyString(text_string);
-						
-						perse_property_t* p = prop(PERSE_NAME_ON_CHANGE, widget);
-						if (p && p->type != PERSE_TYPE_CALLBACK) {
-							log("ERROR WIN32:: perse_WindowProc COMBO_BOX ON_CHANGE wrong type\n");
-						} else if (p) {
-							p->callback(widget, text);
-						}
-						
-						perse_DestroyProperty(text);
-				} break;
-				
-			} break;
-			
-			// textbox events
+				perse_ComboBoxProcessCommand(widget, wmEvent, wParam, lParam);		break;
 			case PERSE_WIDGET_TEXT_AREA:
-			case PERSE_WIDGET_TEXT_BOX: {
-				switch (wmEvent) {
-					case EN_CHANGE: {
-						char text_string[256];
-						GetWindowText(widget->system, text_string, sizeof(text_string));
-						perse_property_t* text = perse_CreatePropertyString(text_string);
-
-						perse_property_t* p = prop(PERSE_NAME_ON_CHANGE, widget);
-						if (p && p->type != PERSE_TYPE_CALLBACK) {
-							log("ERROR WIN32:: perse_WindowProc textbox on change wrong type\n");
-						} else if (p) {
-							p->callback(widget, text);
-						}
-						
-						perse_DestroyProperty(text);
-						
-					} break;
-				}
-			} break;
+				perse_TextAreaProcessCommand(widget, wmEvent, wParam, lParam);		break;
+			case PERSE_WIDGET_TEXT_BOX:
+				perse_TextBoxProcessCommand(widget, wmEvent, wParam, lParam);		break;
 		}
 	} break;
 
@@ -339,58 +189,50 @@ static LRESULT CALLBACK perse_WindowProc(HWND hwnd, UINT uMsg, WPARAM wParam, LP
 		if (!widget->system) break;
 		
 		switch (widget->type) {
-			case PERSE_WIDGET_TAB_GROUP: {
-				int selection = TabCtrl_GetCurSel(widget->system);
-				log("cliclked on tab groop : %i \n", selection);
-				
-				int child = 0;
-				for (perse_widget_t* c = widget->child; c; c = c->next){
-					if (child == selection) {
-						recursive_show(c);
-					} else {
-						recursive_hide(c);
-					}
-					child++;
-				}
-			} break;
+			case PERSE_WIDGET_TAB_GROUP:
+				perse_TabGroupProcessNotify(widget, wmEvent, wParam, lParam);		break;
 		}
 	} break;
 	
 	case WM_SIZE: {
+		int wmId = LOWORD(wParam);
+		int wmEvent = HIWORD(wParam);
 		
-		// TODO: add support for multiple windows
-		int new_width = LOWORD(lParam);
-		int new_height = HIWORD(lParam);
+		perse_widget_t* widget = main_window_widg;
+		if (wmId) widget = LookupWidget(wmId);
 		
-		if (main_window != hwnd) {
-			log("ERROR WIN32:: resize generated by not main window\n");
+		if (widget->type != PERSE_WIDGET_WINDOW) {
+			perse_Log("ERROR WIN32:: WM_SIZE not generated by window!\n");
 			break;
 		}
 		
-		if (main_window_widg->current_size.w == new_width) {
-			if (main_window_widg->current_size.h == new_height) {
+		int new_width = LOWORD(lParam);
+		int new_height = HIWORD(lParam);
+		
+		if (widget->current_size.w == new_width) {
+			if (widget->current_size.h == new_height) {
 				break;
 			}
 		}
 		
-		main_window_widg->constraint_size.min.w = new_width;
-		main_window_widg->constraint_size.max.w = new_width;
+		widget->constraint_size.min.w = new_width;
+		widget->constraint_size.max.w = new_width;
 		
-		main_window_widg->constraint_size.min.h = new_height;
-		main_window_widg->constraint_size.max.h = new_height;
+		widget->constraint_size.min.h = new_height;
+		widget->constraint_size.max.h = new_height;
 		
-		main_window_widg->current_size.w = new_width;
-		main_window_widg->current_size.h = new_height;
-		main_window_widg->actual_size.w = new_width;
-		main_window_widg->actual_size.h = new_height;
+		widget->current_size.w = new_width;
+		widget->current_size.h = new_height;
+		widget->actual_size.w = new_width;
+		widget->actual_size.h = new_height;
 		
-		perse_property_t* p = prop(PERSE_NAME_ON_RESIZE, main_window_widg);
+		perse_property_t* p = prop(PERSE_NAME_ON_RESIZE, widget);
 		if (!p) {
-			log("ERROR WIN32:: main window has no ON_RESIZE\n");
+			perse_Log("ERROR WIN32:: window has no ON_RESIZE\n");
 		} else if (p->type != PERSE_TYPE_CALLBACK) {
-			log("ERROR WIN32:: main window ON_RESIZE wrong type\n");
+			perse_Log("ERROR WIN32:: window ON_RESIZE wrong type\n");
 		} else {
-			p->callback(main_window_widg, NULL);
+			p->callback(widget, NULL);
 		}
 		
 	} break;
@@ -399,35 +241,9 @@ static LRESULT CALLBACK perse_WindowProc(HWND hwnd, UINT uMsg, WPARAM wParam, LP
 		LPDRAWITEMSTRUCT draw = (LPDRAWITEMSTRUCT)lParam;
 		perse_widget_t* widget = LookupWidget(draw->CtlID);
 		
-		if (widget->type != PERSE_WIDGET_ARROW_BUTTON) break;
-		
-		if (draw->CtlType != ODT_BUTTON) break;
-		
-		int style = 0;
-		perse_prop_int(style, DIRECTION_STYLE, widget, ARROW_BUTTON)
-		
-		int style_flags = 0;
-		switch (style) {
-			case PERSE_ENUM_STYLE_UP:		style_flags = DFCS_SCROLLUP;	break;
-			case PERSE_ENUM_STYLE_DOWN:		style_flags = DFCS_SCROLLDOWN;	break;
-			case PERSE_ENUM_STYLE_LEFT:		style_flags = DFCS_SCROLLLEFT;	break;
-			case PERSE_ENUM_STYLE_RIGHT:	style_flags = DFCS_SCROLLRIGHT;	break;
-			default: return FALSE;
+		if (widget->type == PERSE_WIDGET_ARROW_BUTTON) {
+			return perse_ArrowButtonProcessDraw(widget, 0, wParam, lParam);
 		}
-		
-		if (draw->itemState & ODS_SELECTED)	style_flags |= DFCS_PUSHED;
-		if (draw->itemState & ODS_DISABLED)	style_flags |= DFCS_INACTIVE;
-		if (draw->itemState & ODS_FOCUS)	style_flags |= DFCS_HOT;
-		
-		FillRect(draw->hDC, &draw->rcItem, (HBRUSH)(COLOR_BTNFACE + 1));
-		DrawFrameControl(draw->hDC, &draw->rcItem, DFC_SCROLL, style_flags);
-		
-		if (draw->itemState & ODS_FOCUS) {
-			InflateRect(&draw->rcItem, -2, -2);
-			DrawFocusRect(draw->hDC, &draw->rcItem);
-		}
-
-		return TRUE;
 	}
 	
 	case WM_CLOSE:

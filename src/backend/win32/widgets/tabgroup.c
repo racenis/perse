@@ -6,6 +6,20 @@
 #include <windows.h>
 #include <commctrl.h>
 
+void recursive_show(perse_widget_t* w) {
+	if (w->system) ShowWindow(w->system, SW_SHOW);
+	for (perse_widget_t* c = w->child; c; c = c->next){
+		recursive_show(c);
+	} 
+}
+
+void recursive_hide(perse_widget_t* w) {
+	if (w->system) ShowWindow(w->system, SW_HIDE);
+	for (perse_widget_t* c = w->child; c; c = c->next){
+		recursive_hide(c);
+	} 
+}
+
 void perse_TabGroupCreate(perse_widget_t* widget) {
 	int position_x = widget->actual_pos.x;
 	int position_y = widget->actual_pos.y;
@@ -53,4 +67,18 @@ void perse_TabGroupSetSizePos(perse_widget_t* widget) {
 
 void perse_TabGroupProcessCommand(perse_widget_t* widget, int wmEvent, long long wParam, long long lParam) {
 	
+}
+
+void perse_TabGroupProcessNotify(perse_widget_t* widget, int wmEvent, long long wParam, long long lParam) {
+	int selection = TabCtrl_GetCurSel(widget->system);
+	
+	int child = 0;
+	for (perse_widget_t* c = widget->child; c; c = c->next){
+		if (child == selection) {
+			recursive_show(c);
+		} else {
+			recursive_hide(c);
+		}
+		child++;
+	}
 }

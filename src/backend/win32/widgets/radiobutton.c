@@ -69,5 +69,16 @@ void perse_RadioButtonSetSizePos(perse_widget_t* widget) {
 }
 
 void perse_RadioButtonProcessCommand(perse_widget_t* widget, int wmEvent, long long wParam, long long lParam) {
-	
+	switch (wmEvent) {
+		case BN_CLICKED: {
+			perse_property_t* p = prop(PERSE_NAME_ON_CLICK, widget);
+			if (!p) {
+				perse_Log("ERROR WIN32:: perse_WindowProc button on click missing\n");
+			} else if (p->type != PERSE_TYPE_CALLBACK) {
+				perse_Log("ERROR WIN32:: perse_WindowProc button on click wrong type\n");
+			} else {
+				p->callback(widget, NULL);
+			}
+		} break;
+	}
 }

@@ -66,6 +66,16 @@ static perse_widget_t* ancestor_of_type(perse_widget_t* widg, perse_type_t type)
 	return widg;
 }
 
+// finds a child widget from an index
+static perse_widget_t* child_from_index(perse_widget_t* parent, int index) {
+	perse_widget_t* child = parent->child;
+	for (int i = 0; child && i <= index; i++, child = child->next) {
+		if (i == index) return child;
+	}
+	
+	return NULL;
+}
+
 int AllocateIndex(perse_widget_t* widget);
 void FreeIndex(int index);
 perse_widget_t* LookupWidget(int index);

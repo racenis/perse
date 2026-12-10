@@ -48,5 +48,29 @@ void perse_ListBoxSetSizePos(perse_widget_t* widget) {
 }
 
 void perse_ListBoxProcessCommand(perse_widget_t* widget, int wmEvent, long long wParam, long long lParam) {
-	
+	switch (wmEvent) {
+		case LBN_SELCHANGE: {
+			int index = SendMessage(widget->system, LB_GETCURSEL, 0, 0);
+			
+			perse_property_t* p = prop(PERSE_NAME_ON_CLICK, widget);
+			if (p && p->type != PERSE_TYPE_CALLBACK) {
+				perse_Log("ERROR WIN32:: perse_WindowProc listbox on click wrong type\n");
+				break;
+			} else if(p) {
+				p->callback(widget, NULL);
+			}
+			
+			if (index < 0) break;
+			
+			perse_widget_t* child = child_from_index(widget, index);
+			
+			p = prop(PERSE_NAME_ON_CLICK, child);
+			if (p && p->type != PERSE_TYPE_CALLBACK) {
+				perse_Log("ERROR WIN32:: perse_WindowProc listbox on click wrong type\n");
+			} else if (p) {
+				p->callback(child, NULL);
+			}
+		
+		} break;
+	}
 }

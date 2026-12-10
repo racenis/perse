@@ -102,5 +102,21 @@ void perse_TextBoxSetSizePos(perse_widget_t* widget) {
 }
 
 void perse_TextBoxProcessCommand(perse_widget_t* widget, int wmEvent, long long wParam, long long lParam) {
-	
+	switch (wmEvent) {
+		case EN_CHANGE: {
+			char text_string[256];
+			GetWindowText(widget->system, text_string, sizeof(text_string));
+			perse_property_t* text = perse_CreatePropertyString(text_string);
+
+			perse_property_t* p = prop(PERSE_NAME_ON_CHANGE, widget);
+			if (p && p->type != PERSE_TYPE_CALLBACK) {
+				perse_Log("ERROR WIN32:: perse_WindowProc textbox on change wrong type\n");
+			} else if (p) {
+				p->callback(widget, text);
+			}
+			
+			perse_DestroyProperty(text);
+			
+		} break;
+	}
 }

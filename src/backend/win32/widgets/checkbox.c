@@ -68,5 +68,21 @@ void perse_CheckBoxSetSizePos(perse_widget_t* widget) {
 }
 
 void perse_CheckBoxProcessCommand(perse_widget_t* widget, int wmEvent, long long wParam, long long lParam) {
-	
+	switch (wmEvent) {
+		case BN_CLICKED: {
+			perse_property_t* p = prop(PERSE_NAME_ON_CLICK, widget);
+			if (!p) {
+				perse_Log("ERROR WIN32:: perse_WindowProc button on click missing\n");
+			} else if (p->type != PERSE_TYPE_CALLBACK) {
+				perse_Log("ERROR WIN32:: perse_WindowProc button on click wrong type\n");
+			} else {
+				p->callback(widget, NULL);
+				
+				LRESULT state = SendMessage((HWND)lParam, BM_GETCHECK, 0, 0);
+				if (state == BST_CHECKED) {
+					// we could call with a bool?
+				}
+			}
+		}
+	}
 }
