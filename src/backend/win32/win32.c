@@ -1432,76 +1432,14 @@ PERSE_API void perse_impl_BackendDestroyWidget(perse_widget_t* widget) {
 			// layouts don't need anything!!! fake widgets
 			break;
 				
-		case PERSE_WIDGET_ITEM: {
-			if (!widget->parent) log("ERROR WIN32:: ITEM has no parent when destroy\n");
-			
-			switch (widget->parent->type) {
-			case PERSE_WIDGET_LIST_BOX: {
-				void* listbox = widget->parent->system;
-					
-				int count = (int)SendMessage(listbox, LB_GETCOUNT, 0, 0);
-				if (count == LB_ERR) log("ERROR WIN32:: LB_GETCOUNT return LB_ERR\n");
-				
-				int index = -1;
-				for (int i = 0; i < count; i++) {
-					LPARAM data = SendMessage(listbox, LB_GETITEMDATA, i, 0);
-					if (data == (LPARAM)widget) {
-						SendMessage(listbox, LB_DELETESTRING, i, 0);
-						break;
-					}
-				}
-				
-				widget->system = NULL;
-			} break;
-			
-			case PERSE_WIDGET_COMBO_BOX: {
-				void* listbox = widget->parent->system;
-					
-				int count = (int)SendMessage(listbox, CB_GETCOUNT, 0, 0);
-				if (count == CB_ERR) log("ERROR WIN32:: CB_GETCOUNT return CB_ERR\n");
-				
-				int index = -1;
-				for (int i = 0; i < count; i++) {
-					LPARAM data = SendMessage(listbox, CB_GETITEMDATA, i, 0);
-					if (data == (LPARAM)widget) {
-						SendMessage(listbox, CB_DELETESTRING, i, 0);
-						break;
-					}
-				}
-				
-				widget->system = NULL;
-			} break;
-			default:
-				log("ERROR WIN32:: item parent unsupported type '%i'\n",
-					widget->parent->type);
-			}
-		} break;
+		case PERSE_WIDGET_ITEM:				perse_ItemDestroy(widget);			return;
 		
 		case PERSE_WIDGET_TAB_PANEL:
 			// doesn't have a win32 control attached
 			break;
 			
-		case PERSE_WIDGET_SCROLL_PANEL:
-			FreeIndex(((scroll_panel_data_t*)widget->data)->index);
-			free(widget->data);
-			
-			DestroyWindow(widget->system);
-			
-			widget->system = NULL;
-			widget->data = NULL;
-			
-			break;
-		
-		case PERSE_WIDGET_WINDOW:
-			if (!widget->system) log("ERROR WIN32:: widg t %i no system??\n", widget->type);
-			if (!widget->data) log("ERROR WIN32:: widg t %i no data??\n", widget->type);
-			
-			DestroyWindow(widget->system);
-			
-			widget->system = NULL;
-			widget->data = NULL;
-			
-			break;
+		case PERSE_WIDGET_SCROLL_PANEL:		perse_ScrollPanelDestroy(widget);	return;
+		case PERSE_WIDGET_WINDOW:			perse_WindowDestroy(widget);		return;
 		
 		case PERSE_WIDGET_MENU_BAR:
 			// TODO: implement

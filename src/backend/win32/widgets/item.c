@@ -11,7 +11,48 @@ void perse_ItemCreate(perse_widget_t* widget) {
 }
 
 void perse_ItemDestroy(perse_widget_t* widget) {
+	if (!widget->parent) perse_Log("ERROR WIN32:: ITEM has no parent when destroy\n");
 	
+	switch (widget->parent->type) {
+	case PERSE_WIDGET_LIST_BOX: {
+		void* listbox = widget->parent->system;
+			
+		int count = (int)SendMessage(listbox, LB_GETCOUNT, 0, 0);
+		if (count == LB_ERR) perse_Log("ERROR WIN32:: LB_GETCOUNT return LB_ERR\n");
+		
+		int index = -1;
+		for (int i = 0; i < count; i++) {
+			LPARAM data = SendMessage(listbox, LB_GETITEMDATA, i, 0);
+			if (data == (LPARAM)widget) {
+				SendMessage(listbox, LB_DELETESTRING, i, 0);
+				break;
+			}
+		}
+		
+		widget->system = NULL;
+	} break;
+	
+	case PERSE_WIDGET_COMBO_BOX: {
+		void* listbox = widget->parent->system;
+			
+		int count = (int)SendMessage(listbox, CB_GETCOUNT, 0, 0);
+		if (count == CB_ERR) perse_Log("ERROR WIN32:: CB_GETCOUNT return CB_ERR\n");
+		
+		int index = -1;
+		for (int i = 0; i < count; i++) {
+			LPARAM data = SendMessage(listbox, CB_GETITEMDATA, i, 0);
+			if (data == (LPARAM)widget) {
+				SendMessage(listbox, CB_DELETESTRING, i, 0);
+				break;
+			}
+		}
+		
+		widget->system = NULL;
+	} break;
+	default:
+		perse_Log("ERROR WIN32:: item parent unsupported type '%i'\n",
+			widget->parent->type);
+	}
 }
 
 void perse_ItemSetProperty(perse_widget_t* widget, perse_property_t* p) {
