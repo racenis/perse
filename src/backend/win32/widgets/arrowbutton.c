@@ -15,7 +15,9 @@ void perse_ArrowButtonDestroy(perse_widget_t* widget) {
 }
 
 void perse_ArrowButtonSetProperty(perse_widget_t* widget, perse_property_t* p) {
-	
+	if (p->name == PERSE_NAME_DIRECTION_STYLE) {
+		InvalidateRect(widget->system, NULL, TRUE);
+	}
 }
 
 void perse_ArrowButtonSetSizePos(perse_widget_t* widget) {

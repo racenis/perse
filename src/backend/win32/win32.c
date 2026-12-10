@@ -109,16 +109,6 @@ static perse_widget_t* ancestor_of_type(perse_widget_t* widg, perse_type_t type)
 	return widg;
 }
 
-// finds an index of a child widget
-static int index_in_parent(perse_widget_t* widg) {
-	int index = 0;
-	for (perse_widget_t* it = widg->parent->child; it; it = it->next) {
-		if (it == widg) return index;
-		index++;
-	}
-	return -1;
-}
-
 // finds a child widget from an index
 static perse_widget_t* child_from_index(perse_widget_t* parent, int index) {
 	perse_widget_t* child = parent->child;
@@ -1562,7 +1552,7 @@ PERSE_API void perse_impl_BackendSetProperty(perse_widget_t* widget, perse_prope
 	switch (widget->type) {
 		case PERSE_WIDGET_INVALID:
 			log("ERROR WIN32:: BackendSetProperty passed in an INVALID\n");
-		break;
+		return;
 	
 		case PERSE_WIDGET_ABSOLUTE_LAYOUT:
 		case PERSE_WIDGET_HORIZONTAL_LAYOUT:
@@ -1572,243 +1562,44 @@ PERSE_API void perse_impl_BackendSetProperty(perse_widget_t* widget, perse_prope
 		case PERSE_WIDGET_SPLITTER_LAYOUT:
 		case PERSE_WIDGET_FLEX_LAYOUT:
 			// layouts don't need anything!!! fake widgets
-			break;
+			return;
 		
-		case PERSE_WIDGET_WINDOW:
+		case PERSE_WIDGET_WINDOW:															return;
 			// TODO: implement
-		case PERSE_WIDGET_MENU_BAR:
-		case PERSE_WIDGET_STATUS_BAR:
+		case PERSE_WIDGET_MENU_BAR:															return;
+		case PERSE_WIDGET_STATUS_BAR:														return;
 		
-		case PERSE_WIDGET_TAB_PANEL: switch (p->name) {
-			case PERSE_NAME_TITLE: {
-				
-				
-				const char* title = "perse tab";
-				if (p->type != PERSE_TYPE_STRING) {
-					log("ERROR WIN32:: TAB_PANEL property TEXT not string\n");
-				} else {
-					title = p->string;
-					p->changed = 0;
-				}
-				
-				// TODO: assert that parent is group && inited
-				perse_widget_t* parent = widget->parent;
-				
-				TCITEM tie;
-				tie.mask = TCIF_TEXT;
-				tie.pszText = (char*)title;
-				TabCtrl_SetItem(parent->system, index_in_parent(widget), &tie);
-				
-			} break;
-		} break;
+		case PERSE_WIDGET_TAB_PANEL:			perse_TabPanelSetProperty(widget, p);		return;
 		
 		
-		case PERSE_WIDGET_ITEM: {
-			if (!widget->parent) log("ERROR WIN32:: item has no parent\n");
-			
-			switch (widget->parent->type) {
-			case PERSE_WIDGET_LIST_BOX: switch (p->name) {
-				case PERSE_NAME_TITLE: {
-					const char* title = "list item";
-					perse_prop_str(title, TITLE, widget, ITEM)
-					
-					void* listbox = widget->parent->system;
-					
-					int count = (int)SendMessage(listbox, LB_GETCOUNT, 0, 0);
-					if (count == LB_ERR) log("ERROR WIN32:: LB_GETCOUNT return LB_ERR\n");
-					
-					int index = -1;
-					for (int i = 0; i < count; i++) {
-						LPARAM data = SendMessage(listbox, LB_GETITEMDATA, i, 0);
-						if (data == (LPARAM)widget) {
-							index = i;
-							break;
-						}
-					}
-					
-					if (index == -1) log("ERROR WIN32:: listbox item title update not found\n");
-					
-				
-				
-				
-					char otitle[256];
-					SendMessage(listbox, LB_GETTEXT, (WPARAM)index, (LPARAM)otitle);
-				
-					
-					// win32 API doesn't allow changing the text of a listbox
-					// item, so we have to re-create it
-					LRESULT selected = SendMessage(listbox, LB_GETSEL, (WPARAM)index, 0);
-
-					SendMessage(listbox, LB_DELETESTRING, (WPARAM)index, 0);
-					index = SendMessage(listbox,
-										LB_INSERTSTRING,
-										(WPARAM)index,
-										(LPARAM)title);
-					SendMessage(listbox, LB_SETITEMDATA, index, (LPARAM)widget);
-					
-					if (selected > 0) {
-						SendMessage(listbox, LB_SETSEL, TRUE, index);
-					}
-					
-					// system needs to be set to non-null
-					widget->system = (void*)(long long)index + 1;
-				} break;
-				
-				default:
-				
-					break;
-			}
-			case PERSE_WIDGET_COMBO_BOX: switch (p->name) {
-				case PERSE_NAME_TEXT: {
-					const char* text = "combo box item";
-					perse_prop_str(text, TEXT, widget, ITEM)
-					
-					void* combobox = widget->parent->system;
-					
-					int count = (int)SendMessage(combobox, CB_GETCOUNT, 0, 0);
-					if (count == CB_ERR) log("ERROR WIN32:: CB_GETCOUNT return CB_ERR\n");
-					
-					int index = -1;
-					for (int i = 0; i < count; i++) {
-						LPARAM data = SendMessage(combobox, CB_GETITEMDATA, i, 0);
-						if (data == (LPARAM)widget) {
-							index = i;
-							break;
-						}
-					}
-					
-					if (index == -1) log("ERROR WIN32:: COMBO_BOX item TEXT update not found\n");
-					
-				
-				
-				
-					//char otitle[256];
-					//SendMessage(combobox, CB_GETTEXT, (WPARAM)index, (LPARAM)otitle);
-				
-					
-					// win32 API doesn't allow changing the text of a combobox
-					// item, so we have to re-create it
-					//LRESULT selected = SendMessage(combobox, CB_GETSEL, (WPARAM)index, 0);
-
-					SendMessage(combobox, CB_DELETESTRING, (WPARAM)index, 0);
-					index = SendMessage(combobox,
-										CB_INSERTSTRING,
-										(WPARAM)index,
-										(LPARAM)text);
-					SendMessage(combobox, CB_SETITEMDATA, index, (LPARAM)widget);
-					
-					//if (selected > 0) {
-					//	SendMessage(combobox, CB_SETSEL, TRUE, index);
-					//}
-					
-					// system needs to be set to non-null
-					widget->system = (void*)(long long)index + 1;
-				} break;
-				
-				default:
-				
-					break;
-			}
-			break;
-			default:
-				log("ERROR WIN32:: item parent unsupported type '%i'\n",
-					widget->parent->type);
-			}
+		case PERSE_WIDGET_ITEM:					perse_ItemSetProperty(widget, p);			return;
 		
-		} break;
+		case PERSE_WIDGET_PANEL:				perse_PanelSetProperty(widget, p);			return;
+		case PERSE_WIDGET_GROUP_PANEL:			perse_GroupPanelSetProperty(widget, p);		return;
+		case PERSE_WIDGET_SCROLL_PANEL:														return;
 		
-		case PERSE_WIDGET_PANEL: {
-			log("ERROR WIN32:: PANEL cannot change properties after creation!\n");
-		} break;
-		case PERSE_WIDGET_GROUP_PANEL:
-			if (p->name == PERSE_NAME_TEXT && p->type == PERSE_TYPE_STRING) {
-				SetWindowText(widget->system,  p->string);
-			}
-			break;
-		case PERSE_WIDGET_SCROLL_PANEL:
-			break;
+		case PERSE_WIDGET_ARROW_BUTTON:			perse_ArrowButtonSetProperty(widget, p);	return;
+		case PERSE_WIDGET_TEXT_BUTTON:			perse_TextButtonSetProperty(widget, p);		return;
+		case PERSE_WIDGET_IMAGE_BUTTON:														return;
+		case PERSE_WIDGET_CHECK_BOX:			perse_CheckBoxSetProperty(widget, p);		return;
+		case PERSE_WIDGET_RADIO_BUTTON:			perse_RadioButtonSetProperty(widget, p);	return;
+		case PERSE_WIDGET_COMBO_BOX:			perse_ComboBoxSetProperty(widget, p);		return;
 		
-		case PERSE_WIDGET_ARROW_BUTTON:
-			if (p->name == PERSE_NAME_DIRECTION_STYLE) {
-				InvalidateRect(widget->system, NULL, TRUE);
-			}
-			break;
-		case PERSE_WIDGET_TEXT_BUTTON:
-			perse_TextButtonSetProperty(widget, p);
-			break;
-		case PERSE_WIDGET_IMAGE_BUTTON:
-			break;
-		case PERSE_WIDGET_CHECK_BOX:
-			if (p->name == PERSE_NAME_TEXT && p->type == PERSE_TYPE_STRING) {
-				SetWindowText(widget->system,  p->string);
-			}
-			if (p->name == PERSE_NAME_SELECTED && p->type == PERSE_TYPE_BOOLEAN) {
-				if (p->boolean) {
-					SendMessage(widget->system, BM_SETCHECK, BST_CHECKED, 0);
-				} else {
-					SendMessage(widget->system, BM_SETCHECK, BST_UNCHECKED, 0);
-				}
-			}
-			break;
-		case PERSE_WIDGET_RADIO_BUTTON:
-			if (p->name == PERSE_NAME_TEXT && p->type == PERSE_TYPE_STRING) {
-				SetWindowText(widget->system,  p->string);
-			}
-			if (p->name == PERSE_NAME_SELECTED && p->type == PERSE_TYPE_BOOLEAN) {
-				if (p->boolean) {
-					SendMessage(widget->system, BM_SETCHECK, BST_CHECKED, 0);
-				} else {
-					SendMessage(widget->system, BM_SETCHECK, BST_UNCHECKED, 0);
-				}
-			}
-			break;			
-		case PERSE_WIDGET_COMBO_BOX: {
-			if (p->name == PERSE_NAME_ALLOW_EDIT) {
-				log("ERROR WIN32:: cannot allow change of editable to combobox after init\n");
-			}
-			if (p->name == PERSE_NAME_TEXT && p->type == PERSE_TYPE_STRING) {
-				if (!SendMessage(widget->system, CB_SELECTSTRING, (WPARAM)-1, (LPARAM)p->string)) {
-					SetWindowText(widget->system, p->string);
-				}
-			}
-		} break;
+		case PERSE_WIDGET_TEXT_AREA:			perse_TextBoxSetProperty(widget, p);		return;
+		case PERSE_WIDGET_TEXT_BOX:				perse_TextAreaSetProperty(widget, p);		return;
 		
-		case PERSE_WIDGET_TEXT_AREA:
-		case PERSE_WIDGET_TEXT_BOX: {
-			if (p->name == PERSE_NAME_TEXT && p->type == PERSE_TYPE_STRING) {
-				char prev_text[256];
-				GetWindowText(widget->system, prev_text, sizeof(prev_text));
-				
-				// prevents event being generated if new text is the same as old
-				if (strcmp(prev_text, p->string) != 0) {
-					SetWindowText(widget->system, p->string);
-				}
-			}
-		} break;
+		case PERSE_WIDGET_LABEL:				perse_LabelSetProperty(widget,  p);			return;
 		
-		case PERSE_WIDGET_LABEL:
-			if (p->name == PERSE_NAME_TEXT && p->type == PERSE_TYPE_STRING) {
-				SetWindowText(widget->system,  p->string);
-			}
-			break;
+		case PERSE_WIDGET_DATE_PICKER:														return;
+		case PERSE_WIDGET_IP_ADDRESS_PICKER:												return;
 		
-		case PERSE_WIDGET_DATE_PICKER:
-		case PERSE_WIDGET_IP_ADDRESS_PICKER:
+		case PERSE_WIDGET_IMAGE:															return;
+		case PERSE_WIDGET_CANVAS:															return;
 		
-		case PERSE_WIDGET_IMAGE:
-		case PERSE_WIDGET_CANVAS:
+		case PERSE_WIDGET_PROGRESS_BAR:			perse_ProgressBarSetProperty(widget, p);	return;
+		case PERSE_WIDGET_PROPERTY_LIST:													return;
 		
-		case PERSE_WIDGET_PROGRESS_BAR: {
-			if (p->name == PERSE_NAME_RANGE && p->type == PERSE_TYPE_INTEGER) {
-				SendMessage(widget->system, PBM_SETRANGE32, 0, p->integer);
-			}
-			if (p->name == PERSE_NAME_PROGRESS && p->type == PERSE_TYPE_INTEGER) {
-				SendMessage(widget->system, PBM_SETPOS, p->integer, 0);
-			}
-		} break;
-		case PERSE_WIDGET_PROPERTY_LIST:
-		
-		case PERSE_WIDGET_TREE_VIEW:
+		case PERSE_WIDGET_TREE_VIEW:														return;
 	}
 }
 

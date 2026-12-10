@@ -15,7 +15,26 @@ void perse_TabPanelDestroy(perse_widget_t* widget) {
 }
 
 void perse_TabPanelSetProperty(perse_widget_t* widget, perse_property_t* p) {
-	
+	switch (p->name) {
+		case PERSE_NAME_TITLE: {
+			const char* title = "perse tab";
+			if (p->type != PERSE_TYPE_STRING) {
+				perse_Log("ERROR WIN32:: TAB_PANEL property TEXT not string\n");
+			} else {
+				title = p->string;
+				p->changed = 0;
+			}
+			
+			// TODO: assert that parent is group && inited
+			perse_widget_t* parent = widget->parent;
+			
+			TCITEM tie;
+			tie.mask = TCIF_TEXT;
+			tie.pszText = (char*)title;
+			TabCtrl_SetItem(parent->system, index_in_parent(widget), &tie);
+			
+		} break;
+	}
 }
 
 void perse_TabPanelSetSizePos(perse_widget_t* widget) {

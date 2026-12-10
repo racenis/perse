@@ -15,7 +15,9 @@ void perse_GroupPanelDestroy(perse_widget_t* widget) {
 }
 
 void perse_GroupPanelSetProperty(perse_widget_t* widget, perse_property_t* p) {
-	
+	if (p->name == PERSE_NAME_TEXT && p->type == PERSE_TYPE_STRING) {
+		SetWindowText(widget->system,  p->string);
+	}
 }
 
 void perse_GroupPanelSetSizePos(perse_widget_t* widget) {

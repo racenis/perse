@@ -41,6 +41,16 @@ static perse_widget_t* parent_offset(perse_widget_t* widg, int* x, int* y) {
 	return NULL;
 }
 
+// finds an index of a child widget
+static int index_in_parent(perse_widget_t* widg) {
+	int index = 0;
+	for (perse_widget_t* it = widg->parent->child; it; it = it->next) {
+		if (it == widg) return index;
+		index++;
+	}
+	return -1;
+}
+
 int AllocateIndex(perse_widget_t* widget);
 void FreeIndex(int index);
 perse_widget_t* LookupWidget(int index);
