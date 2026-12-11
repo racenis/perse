@@ -43,13 +43,11 @@ processorArchitecture='*' publicKeyToken='6595b64144ccf1df' language='*'\"")
   #define PERSE_API __attribute__((visibility("default")))
 #endif
 
-static void (*log)(const char* fmt, ...) = NULL;
 void (*perse_Log)(const char* fmt, ...) = NULL;
 
 int should_quit = 0;
 
 PERSE_API void perse_impl_BackendSetLogger(void(*fn)(const char* fmt, ...)) {
-	log = fn;
 	perse_Log = fn;
 }
 
@@ -71,85 +69,10 @@ PERSE_API int perse_impl_BackendShouldQuit() {
 	return should_quit;
 }
 
-// returns true for types that have a hwnd and widgets can be inserted into
-static int attachable(perse_widget_t* widg) {
-	switch (widg->type) {
-		case PERSE_WIDGET_WINDOW:
-		case PERSE_WIDGET_TAB_GROUP:
-		case PERSE_WIDGET_PANEL:
-		//case PERSE_WIDGET_GROUP_PANEL:
-		case PERSE_WIDGET_SCROLL_PANEL:
-			return 1;
-		default:
-			return 0;
-	}
-}
-
-// finds first ancestor widget that has a meaningful hwnd associated with it
-static perse_widget_t* parent(perse_widget_t* widg) {
-	while ((widg = widg->parent) && !attachable(widg));
-	return widg;
-}
-
-typedef struct {
-	perse_widget_t* widget;
-} win32_widget_t;
-
-const int WIN32_WIDGET_SIZE = 1000;
-static win32_widget_t win32_widgets[1000];
-
-int AllocateIndex(perse_widget_t* widget) {
-	
-	// TODO: add free list
-	
-	int index = -1;
-	for (int i = 0; i < WIN32_WIDGET_SIZE; i++) {
-		if (win32_widgets[i].widget) continue;
-			
-		index = i;
-		break;
-	}
-	
-	if (index == -1) {
-		log("ERROR WIN32:: ran out of WIN32_WIDGET_SIZE\n");
-		abort();
-	}
-	
-	win32_widgets[index].widget = widget;
-	
-	// offsetting the index a bit, so that it doesn't conflict with reserved
-	// win32 indexes
-	index += 1000;
-	
-	widget->data = (void*)(long long)index;
-	
-	return index;
-}
-
-void FreeIndex(int index) {
-	if (index < 1000 || index >= 1000 + WIN32_WIDGET_SIZE) {
-		log("ERROR WIN32:: windows index %i out of bounds\n", index);
-		abort();
-	}
-	
-	index -= 1000;
-	win32_widgets[index].widget = NULL;
-}
-
-perse_widget_t* LookupWidget(int index) {
-	if (index < 1000 || index >= 1000 + WIN32_WIDGET_SIZE) {
-		log("ERROR WIN32:: windows index %i out of bounds\n", index);
-		abort();
-	}
-	
-	index -= 1000;
-	return win32_widgets[index].widget;
-}
-
 PERSE_API void perse_impl_BackendCreateWidget(perse_widget_t* widget) {
 	switch (widget->type) {
 		case PERSE_WIDGET_INVALID:
-			log("ERROR WIN32:: BackendCreateWidget passed in an INVALID\n");
+			perse_Log("ERROR WIN32:: BackendCreateWidget passed in an INVALID\n");
 		break;
 	
 		case PERSE_WIDGET_ABSOLUTE_LAYOUT:
@@ -194,7 +117,7 @@ PERSE_API void perse_impl_BackendCreateWidget(perse_widget_t* widget) {
 PERSE_API void perse_impl_BackendDestroyWidget(perse_widget_t* widget) {
 	switch (widget->type) {
 		case PERSE_WIDGET_INVALID:
-			log("ERROR WIN32:: BackendDestroyWidget passed in an INVALID\n");
+			perse_Log("ERROR WIN32:: BackendDestroyWidget passed in an INVALID\n");
 		break;
 	
 		case PERSE_WIDGET_ABSOLUTE_LAYOUT:
@@ -231,8 +154,8 @@ PERSE_API void perse_impl_BackendDestroyWidget(perse_widget_t* widget) {
 		case PERSE_WIDGET_PROPERTY_LIST:
 		case PERSE_WIDGET_TREE_VIEW:
 		default:
-			if (!widget->system) log("ERROR WIN32:: widg t %i no system??\n", widget->type);
-			if (!widget->data) log("ERROR WIN32:: widg t %i no data??\n", widget->type);
+			if (!widget->system) perse_Log("ERROR WIN32:: widg t %i no system??\n", widget->type);
+			if (!widget->data) perse_Log("ERROR WIN32:: widg t %i no data??\n", widget->type);
 			
 			FreeIndex((long long)widget->data);
 			DestroyWindow(widget->system);
@@ -247,7 +170,7 @@ PERSE_API void perse_impl_BackendDestroyWidget(perse_widget_t* widget) {
 PERSE_API void perse_impl_BackendSetProperty(perse_widget_t* widget, perse_property_t* p) {
 	switch (widget->type) {
 		case PERSE_WIDGET_INVALID:
-			log("ERROR WIN32:: BackendSetProperty passed in an INVALID\n");
+			perse_Log("ERROR WIN32:: BackendSetProperty passed in an INVALID\n");
 		return;
 	
 		case PERSE_WIDGET_ABSOLUTE_LAYOUT:
@@ -290,7 +213,7 @@ PERSE_API void perse_impl_BackendSetProperty(perse_widget_t* widget, perse_prope
 PERSE_API void perse_impl_BackendSetSizePos(perse_widget_t* widget) {
 	switch (widget->type) {
 		case PERSE_WIDGET_INVALID:
-			log("ERROR WIN32:: BackendSetSizePos passed in an INVALID\n");
+			perse_Log("ERROR WIN32:: BackendSetSizePos passed in an INVALID\n");
 		break;
 	
 		case PERSE_WIDGET_ABSOLUTE_LAYOUT:

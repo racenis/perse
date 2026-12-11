@@ -7,11 +7,11 @@ file(GLOB OBJECT_SOURCES CONFIGURE_DEPENDS
     "${CMAKE_CURRENT_SOURCE_DIR}/widgets/*.c"
 )
 
-add_library(perse_backend_shared SHARED win32.c ${OBJECT_SOURCES})
+add_library(perse_backend_shared SHARED win32.c utils.c ${OBJECT_SOURCES})
 target_include_directories(perse_backend_shared PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 ##target_include_directories(perse_backend_shared PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/widgets)
 
-add_library(perse_backend_static STATIC win32.c ${OBJECT_SOURCES})
+add_library(perse_backend_static STATIC win32.c utils.c ${OBJECT_SOURCES})
 target_include_directories(perse_backend_static PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 ##target_include_directories(perse_backend_static PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/widgets)
 

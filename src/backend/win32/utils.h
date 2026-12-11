@@ -3,6 +3,8 @@
 
 #include <stddef.h>
 
+#include "../../library/widget.h"
+
 extern void (*perse_Log)(const char* fmt, ...);
 extern int should_quit;
 
