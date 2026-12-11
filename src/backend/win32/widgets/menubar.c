@@ -17,19 +17,19 @@ void perse_MenuBarCreate(perse_widget_t* widget) {
 }
 
 void perse_MenuBarDestroy(perse_widget_t* widget) {
-	
+	perse_Log("ERROR WIN32:: perse_MenuBarDestroy() not implemented!\n");
 }
 
 void perse_MenuBarSetProperty(perse_widget_t* widget, perse_property_t* p) {
-	
+	perse_Log("ERROR WIN32:: perse_MenuBarSetProperty() not implemented!\n");
 }
 
 void perse_MenuBarSetSizePos(perse_widget_t* widget) {
-	
+	perse_Log("ERROR WIN32:: perse_MenuBarSetSizePos() not implemented!\n");
 }
 
 void perse_MenuBarProcessCommand(perse_widget_t* widget, int wmEvent, long long wParam, long long lParam) {
-	
+	perse_Log("ERROR WIN32:: perse_MenuBarProcessCommand() not implemented!\n");
 }
 
 void perse_MenuBarCreateItem(perse_widget_t* widget) {

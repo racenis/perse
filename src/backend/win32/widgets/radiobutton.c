@@ -48,7 +48,7 @@ void perse_RadioButtonCreate(perse_widget_t* widget) {
 }
 
 void perse_RadioButtonDestroy(perse_widget_t* widget) {
-	
+	perse_Log("ERROR WIN32:: perse_RadioButtonDestroy() not implemented!\n");
 }
 
 void perse_RadioButtonSetProperty(perse_widget_t* widget, perse_property_t* p) {
@@ -65,7 +65,7 @@ void perse_RadioButtonSetProperty(perse_widget_t* widget, perse_property_t* p) {
 }
 
 void perse_RadioButtonSetSizePos(perse_widget_t* widget) {
-	
+	perse_Log("ERROR WIN32:: perse_RadioButtonSetSizePos() not implemented!\n");
 }
 
 void perse_RadioButtonProcessCommand(perse_widget_t* widget, int wmEvent, long long wParam, long long lParam) {

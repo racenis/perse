@@ -39,7 +39,7 @@ void perse_TextButtonCreate(perse_widget_t* widget) {
 }
 
 void perse_TextButtonDestroy(perse_widget_t* widget) {
-	
+	perse_Log("ERROR WIN32:: perse_TextButtonDestroy() not implemented!\n");
 }
 
 void perse_TextButtonSetProperty(perse_widget_t* widget, perse_property_t* p) {
@@ -49,7 +49,7 @@ void perse_TextButtonSetProperty(perse_widget_t* widget, perse_property_t* p) {
 }
 
 void perse_TextButtonSetSizePos(perse_widget_t* widget) {
-	
+	perse_Log("ERROR WIN32:: perse_TextButtonSetSizePos() not implemented!\n");
 }
 
 void perse_TextButtonProcessCommand(perse_widget_t* widget, int wmEvent, long long wParam, long long lParam) {

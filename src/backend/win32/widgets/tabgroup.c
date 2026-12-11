@@ -54,19 +54,19 @@ void perse_TabGroupCreate(perse_widget_t* widget) {
 }
 
 void perse_TabGroupDestroy(perse_widget_t* widget) {
-	
+	perse_Log("ERROR WIN32:: perse_TabGroupDestroy() not implemented!\n");
 }
 
 void perse_TabGroupSetProperty(perse_widget_t* widget, perse_property_t* p) {
-	
+	perse_Log("ERROR WIN32:: perse_TabGroupSetProperty() not implemented!\n");
 }
 
 void perse_TabGroupSetSizePos(perse_widget_t* widget) {
-	
+	perse_Log("ERROR WIN32:: perse_TabGroupSetSizePos() not implemented!\n");
 }
 
 void perse_TabGroupProcessCommand(perse_widget_t* widget, int wmEvent, long long wParam, long long lParam) {
-	
+	perse_Log("ERROR WIN32:: perse_TabGroupProcessCommand() not implemented!\n");
 }
 
 void perse_TabGroupProcessNotify(perse_widget_t* widget, int wmEvent, long long wParam, long long lParam) {

@@ -30,19 +30,19 @@ void perse_StatusBarCreate(perse_widget_t* widget) {
 }
 
 void perse_StatusBarDestroy(perse_widget_t* widget) {
-	
+	perse_Log("ERROR WIN32:: perse_StatusBarDestroy() not implemented!\n");
 }
 
 void perse_StatusBarSetProperty(perse_widget_t* widget, perse_property_t* p) {
-	
+	perse_Log("ERROR WIN32:: perse_StatusBarSetProperty() not implemented!\n");
 }
 
 void perse_StatusBarSetSizePos(perse_widget_t* widget) {
-	
+	perse_Log("ERROR WIN32:: perse_StatusBarSetSizePos() not implemented!\n");
 }
 
 void perse_StatusBarProcessCommand(perse_widget_t* widget, int wmEvent, long long wParam, long long lParam) {
-	
+	perse_Log("ERROR WIN32:: perse_StatusBarProcessCommand() not implemented!\n");
 }
 
 void perse_StatusBarCreateItem(perse_widget_t* widget) {

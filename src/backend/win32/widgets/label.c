@@ -38,7 +38,7 @@ void perse_LabelCreate(perse_widget_t* widget) {
 }
 
 void perse_LabelDestroy(perse_widget_t* widget) {
-	
+	perse_Log("ERROR WIN32:: perse_LabelDestroy() not implemented!\n");
 }
 
 void perse_LabelSetProperty(perse_widget_t* widget, perse_property_t* p) {
@@ -48,9 +48,9 @@ void perse_LabelSetProperty(perse_widget_t* widget, perse_property_t* p) {
 }
 
 void perse_LabelSetSizePos(perse_widget_t* widget) {
-	
+	perse_Log("ERROR WIN32:: perse_LabelSetSizePos() not implemented!\n");
 }
 
 void perse_LabelProcessCommand(perse_widget_t* widget, int wmEvent, long long wParam, long long lParam) {
-	
+	perse_Log("ERROR WIN32:: perse_LabelProcessCommand() not implemented!\n");
 }

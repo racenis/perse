@@ -23,7 +23,7 @@ void perse_TabPanelCreate(perse_widget_t* widget) {
 }
 
 void perse_TabPanelDestroy(perse_widget_t* widget) {
-	
+	perse_Log("ERROR WIN32:: perse_TabPanelDestroy() not implemented!\n");
 }
 
 void perse_TabPanelSetProperty(perse_widget_t* widget, perse_property_t* p) {
@@ -50,9 +50,9 @@ void perse_TabPanelSetProperty(perse_widget_t* widget, perse_property_t* p) {
 }
 
 void perse_TabPanelSetSizePos(perse_widget_t* widget) {
-	
+	perse_Log("ERROR WIN32:: perse_TabPanelSetSizePos() not implemented!\n");
 }
 
 void perse_TabPanelProcessCommand(perse_widget_t* widget, int wmEvent, long long wParam, long long lParam) {
-	
+	perse_Log("ERROR WIN32:: perse_TabPanelProcessCommand() not implemented!\n");
 }

@@ -206,13 +206,13 @@ void perse_ScrollPanelDestroy(perse_widget_t* widget) {
 }
 
 void perse_ScrollPanelSetProperty(perse_widget_t* widget, perse_property_t* p) {
-	
+	perse_Log("ERROR WIN32:: perse_ScrollPanelSetProperty() not implemented!\n");
 }
 
 void perse_ScrollPanelSetSizePos(perse_widget_t* widget) {
-	
+	perse_Log("ERROR WIN32:: perse_ScrollPanelSetSizePos() not implemented!\n");
 }
 
 void perse_ScrollPanelProcessCommand(perse_widget_t* widget, int wmEvent, long long wParam, long long lParam) {
-	
+	perse_Log("ERROR WIN32:: perse_ScrollPanelProcessCommand() not implemented!\n");
 }

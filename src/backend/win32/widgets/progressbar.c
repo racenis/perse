@@ -42,7 +42,7 @@ void perse_ProgressBarCreate(perse_widget_t* widget) {
 }
 
 void perse_ProgressBarDestroy(perse_widget_t* widget) {
-	
+	perse_Log("ERROR WIN32:: perse_ProgressBarDestroy() not implemented!\n");
 }
 
 void perse_ProgressBarSetProperty(perse_widget_t* widget, perse_property_t* p) {
@@ -55,9 +55,9 @@ void perse_ProgressBarSetProperty(perse_widget_t* widget, perse_property_t* p) {
 }
 
 void perse_ProgressBarSetSizePos(perse_widget_t* widget) {
-	
+	perse_Log("ERROR WIN32:: perse_ProgressBarSetSizePos() not implemented!\n");
 }
 
 void perse_ProgressBarProcessCommand(perse_widget_t* widget, int wmEvent, long long wParam, long long lParam) {
-	
+	perse_Log("ERROR WIN32:: perse_ProgressBarProcessCommand() not implemented!\n");
 }

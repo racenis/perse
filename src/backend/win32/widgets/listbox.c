@@ -36,15 +36,15 @@ void perse_ListBoxCreate(perse_widget_t* widget) {
 }
 
 void perse_ListBoxDestroy(perse_widget_t* widget) {
-	
+	perse_Log("ERROR WIN32:: perse_ListBoxDestroy() not implemented!\n");
 }
 
 void perse_ListBoxSetProperty(perse_widget_t* widget, perse_property_t* p) {
-	
+	perse_Log("ERROR WIN32:: perse_ListBoxSetProperty() not implemented!\n");
 }
 
 void perse_ListBoxSetSizePos(perse_widget_t* widget) {
-	
+	perse_Log("ERROR WIN32:: perse_ListBoxSetSizePos() not implemented!\n");
 }
 
 void perse_ListBoxProcessCommand(perse_widget_t* widget, int wmEvent, long long wParam, long long lParam) {

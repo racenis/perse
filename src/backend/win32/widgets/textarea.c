@@ -82,7 +82,7 @@ void perse_TextAreaCreate(perse_widget_t* widget) {
 }
 
 void perse_TextAreaDestroy(perse_widget_t* widget) {
-	
+	perse_Log("ERROR WIN32:: perse_TextAreaDestroy() not implemented!\n");
 }
 
 void perse_TextAreaSetProperty(perse_widget_t* widget, perse_property_t* p) {
@@ -98,7 +98,7 @@ void perse_TextAreaSetProperty(perse_widget_t* widget, perse_property_t* p) {
 }
 
 void perse_TextAreaSetSizePos(perse_widget_t* widget) {
-	
+	perse_Log("ERROR WIN32:: perse_TextAreaSetSizePos() not implemented!\n");
 }
 
 void perse_TextAreaProcessCommand(perse_widget_t* widget, int wmEvent, long long wParam, long long lParam) {

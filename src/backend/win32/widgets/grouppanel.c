@@ -38,7 +38,7 @@ void perse_GroupPanelCreate(perse_widget_t* widget) {
 }
 
 void perse_GroupPanelDestroy(perse_widget_t* widget) {
-	
+	perse_Log("ERROR WIN32:: perse_GroupPanelDestroy() not implemented!\n");
 }
 
 void perse_GroupPanelSetProperty(perse_widget_t* widget, perse_property_t* p) {
@@ -48,9 +48,9 @@ void perse_GroupPanelSetProperty(perse_widget_t* widget, perse_property_t* p) {
 }
 
 void perse_GroupPanelSetSizePos(perse_widget_t* widget) {
-	
+	perse_Log("ERROR WIN32:: perse_GroupPanelSetSizePos() not implemented!\n");
 }
 
 void perse_GroupPanelProcessCommand(perse_widget_t* widget, int wmEvent, long long wParam, long long lParam) {
-	
+	perse_Log("ERROR WIN32:: perse_GroupPanelProcessCommand() not implemented!\n");
 }

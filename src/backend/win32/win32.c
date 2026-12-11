@@ -162,32 +162,32 @@ PERSE_API void perse_impl_BackendCreateWidget(perse_widget_t* widget) {
 			// layouts don't need anything!!! fake widgets
 			break;
 		
-		case PERSE_WIDGET_WINDOW:			perse_WindowCreate(widget);			return;
-		case PERSE_WIDGET_MENU_BAR:			perse_MenuBarCreate(widget);		return;
-		case PERSE_WIDGET_STATUS_BAR:		perse_StatusBarCreate(widget);		return;
-		case PERSE_WIDGET_ITEM:				perse_ItemCreate(widget);			return;
-		case PERSE_WIDGET_TAB_GROUP:		perse_TabGroupCreate(widget);		return;
-		case PERSE_WIDGET_TAB_PANEL:		perse_TabPanelCreate(widget);		return;
-		case PERSE_WIDGET_PANEL:			perse_PanelCreate(widget);			return;
-		case PERSE_WIDGET_GROUP_PANEL:		perse_GroupPanelCreate(widget);		return;
-		case PERSE_WIDGET_SCROLL_PANEL:		perse_ScrollPanelCreate(widget);	return;
-		case PERSE_WIDGET_ARROW_BUTTON:		perse_ArrowButtonCreate(widget);	return;
-		case PERSE_WIDGET_TEXT_BUTTON:		perse_TextButtonCreate(widget);		return;
-		case PERSE_WIDGET_IMAGE_BUTTON:											return;
-		case PERSE_WIDGET_CHECK_BOX:		perse_CheckBoxCreate(widget);		return;
-		case PERSE_WIDGET_RADIO_BUTTON:		perse_RadioButtonCreate(widget);	return;
-		case PERSE_WIDGET_COMBO_BOX:		perse_ComboBoxCreate(widget);		return;
-		case PERSE_WIDGET_LIST_BOX:			perse_ListBoxCreate(widget);		return;
-		case PERSE_WIDGET_TEXT_AREA:		perse_TextAreaCreate(widget);		return;
-		case PERSE_WIDGET_TEXT_BOX:			perse_TextBoxCreate(widget);		return;
-		case PERSE_WIDGET_LABEL:			perse_LabelCreate(widget);			return;
-		case PERSE_WIDGET_DATE_PICKER:											return;
-		case PERSE_WIDGET_IP_ADDRESS_PICKER:									return;
-		case PERSE_WIDGET_IMAGE:												return;
-		case PERSE_WIDGET_CANVAS:												return;
-		case PERSE_WIDGET_PROGRESS_BAR:		perse_ProgressBarCreate(widget);	return;
-		case PERSE_WIDGET_PROPERTY_LIST:										return;
-		case PERSE_WIDGET_TREE_VIEW:											return;
+		case PERSE_WIDGET_WINDOW:				perse_WindowCreate(widget);				return;
+		case PERSE_WIDGET_MENU_BAR:				perse_MenuBarCreate(widget);			return;
+		case PERSE_WIDGET_STATUS_BAR:			perse_StatusBarCreate(widget);			return;
+		case PERSE_WIDGET_ITEM:					perse_ItemCreate(widget);				return;
+		case PERSE_WIDGET_TAB_GROUP:			perse_TabGroupCreate(widget);			return;
+		case PERSE_WIDGET_TAB_PANEL:			perse_TabPanelCreate(widget);			return;
+		case PERSE_WIDGET_PANEL:				perse_PanelCreate(widget);				return;
+		case PERSE_WIDGET_GROUP_PANEL:			perse_GroupPanelCreate(widget);			return;
+		case PERSE_WIDGET_SCROLL_PANEL:			perse_ScrollPanelCreate(widget);		return;
+		case PERSE_WIDGET_ARROW_BUTTON:			perse_ArrowButtonCreate(widget);		return;
+		case PERSE_WIDGET_TEXT_BUTTON:			perse_TextButtonCreate(widget);			return;
+		case PERSE_WIDGET_IMAGE_BUTTON:			perse_ImageButtonCreate(widget);		return;
+		case PERSE_WIDGET_CHECK_BOX:			perse_CheckBoxCreate(widget);			return;
+		case PERSE_WIDGET_RADIO_BUTTON:			perse_RadioButtonCreate(widget);		return;
+		case PERSE_WIDGET_COMBO_BOX:			perse_ComboBoxCreate(widget);			return;
+		case PERSE_WIDGET_LIST_BOX:				perse_ListBoxCreate(widget);			return;
+		case PERSE_WIDGET_TEXT_AREA:			perse_TextAreaCreate(widget);			return;
+		case PERSE_WIDGET_TEXT_BOX:				perse_TextBoxCreate(widget);			return;
+		case PERSE_WIDGET_LABEL:				perse_LabelCreate(widget);				return;
+		case PERSE_WIDGET_DATE_PICKER:			perse_DatePickerCreate(widget);			return;
+		case PERSE_WIDGET_IP_ADDRESS_PICKER:	perse_IPAddressPickerCreate(widget);	return;
+		case PERSE_WIDGET_IMAGE:				perse_ImageCreate(widget);				return;
+		case PERSE_WIDGET_CANVAS:				perse_CanvasCreate(widget);				return;
+		case PERSE_WIDGET_PROGRESS_BAR:			perse_ProgressBarCreate(widget);		return;
+		case PERSE_WIDGET_PROPERTY_LIST:		perse_PropertyListCreate(widget);		return;
+		case PERSE_WIDGET_TREE_VIEW:			perse_TreeViewCreate(widget);			return;
 	}
 }
 
@@ -210,14 +210,8 @@ PERSE_API void perse_impl_BackendDestroyWidget(perse_widget_t* widget) {
 		case PERSE_WIDGET_ITEM:				perse_ItemDestroy(widget);			return;
 		case PERSE_WIDGET_SCROLL_PANEL:		perse_ScrollPanelDestroy(widget);	return;
 		case PERSE_WIDGET_WINDOW:			perse_WindowDestroy(widget);		return;
-		
-		case PERSE_WIDGET_TAB_PANEL:
-			// doesn't have a win32 control attached
-			break;
-				
-		case PERSE_WIDGET_MENU_BAR:
-			// TODO: implement
-			break;
+		case PERSE_WIDGET_TAB_PANEL:		perse_TabPanelDestroy(widget);		return;
+		case PERSE_WIDGET_MENU_BAR:			perse_MenuBarDestroy(widget);		return;
 		case PERSE_WIDGET_STATUS_BAR:
 		case PERSE_WIDGET_TAB_GROUP:
 		case PERSE_WIDGET_PANEL:
@@ -266,30 +260,30 @@ PERSE_API void perse_impl_BackendSetProperty(perse_widget_t* widget, perse_prope
 			// layouts don't need anything!!! fake widgets
 			return;
 		
-		case PERSE_WIDGET_WINDOW:															return;
-		case PERSE_WIDGET_MENU_BAR:															return;
-		case PERSE_WIDGET_STATUS_BAR:														return;
-		case PERSE_WIDGET_TAB_PANEL:			perse_TabPanelSetProperty(widget, p);		return;
-		case PERSE_WIDGET_ITEM:					perse_ItemSetProperty(widget, p);			return;
-		case PERSE_WIDGET_PANEL:				perse_PanelSetProperty(widget, p);			return;
-		case PERSE_WIDGET_GROUP_PANEL:			perse_GroupPanelSetProperty(widget, p);		return;
-		case PERSE_WIDGET_SCROLL_PANEL:														return;
-		case PERSE_WIDGET_ARROW_BUTTON:			perse_ArrowButtonSetProperty(widget, p);	return;
-		case PERSE_WIDGET_TEXT_BUTTON:			perse_TextButtonSetProperty(widget, p);		return;
-		case PERSE_WIDGET_IMAGE_BUTTON:														return;
-		case PERSE_WIDGET_CHECK_BOX:			perse_CheckBoxSetProperty(widget, p);		return;
-		case PERSE_WIDGET_RADIO_BUTTON:			perse_RadioButtonSetProperty(widget, p);	return;
-		case PERSE_WIDGET_COMBO_BOX:			perse_ComboBoxSetProperty(widget, p);		return;
-		case PERSE_WIDGET_TEXT_AREA:			perse_TextBoxSetProperty(widget, p);		return;
-		case PERSE_WIDGET_TEXT_BOX:				perse_TextAreaSetProperty(widget, p);		return;
-		case PERSE_WIDGET_LABEL:				perse_LabelSetProperty(widget,  p);			return;
-		case PERSE_WIDGET_DATE_PICKER:														return;
-		case PERSE_WIDGET_IP_ADDRESS_PICKER:												return;
-		case PERSE_WIDGET_IMAGE:															return;
-		case PERSE_WIDGET_CANVAS:															return;
-		case PERSE_WIDGET_PROGRESS_BAR:			perse_ProgressBarSetProperty(widget, p);	return;
-		case PERSE_WIDGET_PROPERTY_LIST:													return;
-		case PERSE_WIDGET_TREE_VIEW:														return;
+		case PERSE_WIDGET_WINDOW:				perse_WindowSetProperty(widget, p);				return;
+		case PERSE_WIDGET_MENU_BAR:				perse_MenuBarSetProperty(widget, p);			return;
+		case PERSE_WIDGET_STATUS_BAR:			perse_StatusBarSetProperty(widget, p);			return;
+		case PERSE_WIDGET_TAB_PANEL:			perse_TabPanelSetProperty(widget, p);			return;
+		case PERSE_WIDGET_ITEM:					perse_ItemSetProperty(widget, p);				return;
+		case PERSE_WIDGET_PANEL:				perse_PanelSetProperty(widget, p);				return;
+		case PERSE_WIDGET_GROUP_PANEL:			perse_GroupPanelSetProperty(widget, p);			return;
+		case PERSE_WIDGET_SCROLL_PANEL:			perse_ScrollPanelSetProperty(widget, p);		return;
+		case PERSE_WIDGET_ARROW_BUTTON:			perse_ArrowButtonSetProperty(widget, p);		return;
+		case PERSE_WIDGET_TEXT_BUTTON:			perse_TextButtonSetProperty(widget, p);			return;
+		case PERSE_WIDGET_IMAGE_BUTTON:			perse_ImageButtonSetProperty(widget, p);		return;
+		case PERSE_WIDGET_CHECK_BOX:			perse_CheckBoxSetProperty(widget, p);			return;
+		case PERSE_WIDGET_RADIO_BUTTON:			perse_RadioButtonSetProperty(widget, p);		return;
+		case PERSE_WIDGET_COMBO_BOX:			perse_ComboBoxSetProperty(widget, p);			return;
+		case PERSE_WIDGET_TEXT_AREA:			perse_TextBoxSetProperty(widget, p);			return;
+		case PERSE_WIDGET_TEXT_BOX:				perse_TextAreaSetProperty(widget, p);			return;
+		case PERSE_WIDGET_LABEL:				perse_LabelSetProperty(widget,  p);				return;
+		case PERSE_WIDGET_DATE_PICKER:			perse_DatePickerSetProperty(widget, p);			return;
+		case PERSE_WIDGET_IP_ADDRESS_PICKER:	perse_IPAddressPickerSetProperty(widget, p);	return;
+		case PERSE_WIDGET_IMAGE:				perse_ImageSetProperty(widget, p);				return;
+		case PERSE_WIDGET_CANVAS:				perse_CanvasSetProperty(widget, p);				return;
+		case PERSE_WIDGET_PROGRESS_BAR:			perse_ProgressBarSetProperty(widget, p);		return;
+		case PERSE_WIDGET_PROPERTY_LIST:		perse_PropertyListSetProperty(widget, p);		return;
+		case PERSE_WIDGET_TREE_VIEW:			perse_TreeViewSetProperty(widget, p);			return;
 	}
 }
 
@@ -313,7 +307,17 @@ PERSE_API void perse_impl_BackendSetSizePos(perse_widget_t* widget) {
 		case PERSE_WIDGET_TAB_PANEL:
 			// also fake items
 			break;
+
+		// unimplemented
+		case PERSE_WIDGET_IMAGE_BUTTON:
+		case PERSE_WIDGET_DATE_PICKER:
+		case PERSE_WIDGET_IP_ADDRESS_PICKER:
+		case PERSE_WIDGET_IMAGE:
+		case PERSE_WIDGET_CANVAS:
+		case PERSE_WIDGET_PROPERTY_LIST:
+		case PERSE_WIDGET_TREE_VIEW:
 		
+		// generic windows
 		case PERSE_WIDGET_WINDOW:
 		case PERSE_WIDGET_MENU_BAR:
 		case PERSE_WIDGET_STATUS_BAR:
@@ -341,14 +345,7 @@ PERSE_API void perse_impl_BackendSetSizePos(perse_widget_t* widget) {
 			);
 		} break;
 		
-		// unimplemented
-		case PERSE_WIDGET_IMAGE_BUTTON:
-		case PERSE_WIDGET_DATE_PICKER:
-		case PERSE_WIDGET_IP_ADDRESS_PICKER:
-		case PERSE_WIDGET_IMAGE:
-		case PERSE_WIDGET_CANVAS:
-		case PERSE_WIDGET_PROPERTY_LIST:
-		case PERSE_WIDGET_TREE_VIEW:
+		
 	}
 }
 
