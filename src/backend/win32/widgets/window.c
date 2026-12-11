@@ -233,7 +233,9 @@ void perse_WindowDestroy(perse_widget_t* widget) {
 }
 
 void perse_WindowSetProperty(perse_widget_t* widget, perse_property_t* p) {
-	perse_Log("ERROR WIN32:: perse_WindowSetProperty() not implemented!\n");
+	if (p->name == PERSE_NAME_TEXT && p->type == PERSE_TYPE_STRING) {
+		SetWindowText(widget->system,  p->string);
+	}
 }
 
 void perse_WindowSetSizePos(perse_widget_t* widget) {
