@@ -8,11 +8,15 @@
 // TODO: add unix .so loading code
 // TODO: add emscripten bypass
 
+
+
 void (*perse_BackendCreateWidget)(perse_widget_t*) = NULL;
 void (*perse_BackendDestroyWidget)(perse_widget_t*) = NULL;
 
 void (*perse_BackendSetProperty)(perse_widget_t*, perse_property_t*) = NULL;
 void (*perse_BackendSetSizePos)(perse_widget_t*) = NULL;
+
+void (*perse_BackendGetInfo)(perse_backend_info_t*) = NULL;
 
 void (*perse_BackendProcessEvents)() = NULL;
 int (*perse_BackendShouldQuit)() = NULL;
@@ -50,6 +54,11 @@ void perse_LoadBackend() {
 		(void (*)(perse_widget_t*))GetProcAddress(backend_lib,
 			"perse_impl_BackendSetSizePos");
 	
+	// load meta function
+	perse_BackendGetInfo =
+		(void (*)())GetProcAddress(backend_lib,
+			"perse_impl_BackendGetInfo");
+	
 	// load command functions
 	perse_BackendProcessEvents =
 		(void (*)())GetProcAddress(backend_lib,
@@ -63,6 +72,20 @@ void perse_LoadBackend() {
 		(void (*)(void(*)(const char* fmt, ...)))GetProcAddress(backend_lib,
 			"perse_impl_BackendSetLogger");
 
+	CHECK_FUNC(perse_BackendGetInfo)
+	
+	perse_backend_info_t info;
+	memset(&info, 0, sizeof(perse_backend_info_t));
+	
+	perse_BackendGetInfo(&info);
+	if (strcmp(info.version, "any") == 0) {
+		perse_Log("WARN:: Loaded backend, but it has version of 'any'!!\n");
+	} else if (strcmp(info.version, backend_protocol_version) != 0) {
+		perse_Log("WARN:: Loaded backend has version '%s', but library has '%s'!!\n",
+				  info.version,
+				  backend_protocol_version);
+	}
+	
 	CHECK_FUNC(perse_BackendCreateWidget)
 	CHECK_FUNC(perse_BackendDestroyWidget)
 	CHECK_FUNC(perse_BackendSetProperty)
@@ -72,6 +95,6 @@ void perse_LoadBackend() {
 	CHECK_FUNC(perse_BackendShouldQuit)
 	
 	CHECK_FUNC(perse_BackendSetLogger)
-
+	
 	perse_BackendSetLogger(perse_Log);
 }

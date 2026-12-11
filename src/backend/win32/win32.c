@@ -1,4 +1,5 @@
 #include "../../library/widget.h"
+#include "../../library/backend.h"
 
 #include "utils.h"
 
@@ -49,6 +50,11 @@ int should_quit = 0;
 
 PERSE_API void perse_impl_BackendSetLogger(void(*fn)(const char* fmt, ...)) {
 	perse_Log = fn;
+}
+
+PERSE_API void perse_impl_BackendGetInfo(perse_backend_info_t* info) {
+	info->version = backend_protocol_version;
+	info->status_message = "WIN32:: everything okay!!";
 }
 
 PERSE_API void perse_impl_BackendProcessEvents() {
