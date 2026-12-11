@@ -48,7 +48,7 @@ void recurse(perse_widget_t* widg) {
 		std::cout <<"---\n";
 		for (perse_widget_t* c = widg->child; c; c = c->next){
 			for (perse_property_t* p = c->property; p; p = p->next) {
-				if (p->name != PERSE_NAME_TITLE) continue;
+				if (p->name != PERSE_NAME_TEXT) continue;
 				std::cout << "pp: " << p->string << std::endl;
 			}
 			

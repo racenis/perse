@@ -170,8 +170,8 @@ void perse_WindowCreate(perse_widget_t* widget) {
 	perse_property_t* p = NULL;
 
 	// gather parameters
-	const char* title = "libperse window";
-	perse_prop_str(title, TITLE, widget, WIDGET_WINDOW)
+	const char* text = "libperse window";
+	perse_prop_str(text, TEXT, widget, WIDGET_WINDOW)
 
 
 	// calculate window size
@@ -194,7 +194,7 @@ void perse_WindowCreate(perse_widget_t* widget) {
 	HWND hwnd = CreateWindowEx(
 		dwExStyle,
 		"libperse Window Class",
-		title,
+		text,
 		dwStyle,
 
 		widget->actual_pos.x, widget->actual_pos.y,

@@ -22,7 +22,7 @@ Widget Root() {
 		.height = 240,
 		.x = -1,
 		.y = -1,
-		.title = "My program"
+		.text = "My program"
 	}) << Inside({
 		TabGroup({}) << Inside({
 			TabPanel({.text = "Question"}) << Inside({
@@ -53,10 +53,10 @@ Widget Root() {
 						.width = 128,
 						.height = 96
 					}) << Inside({
-						Item({.title = "800g dough"}),
-						Item({.title = "200g pizza sauce"}),
-						Item({.title = "250g cheese"}),
-						Item({.title = "1 dead rat, minced"})
+						Item({.text = "800g dough"}),
+						Item({.text = "200g pizza sauce"}),
+						Item({.text = "250g cheese"}),
+						Item({.text = "1 dead rat, minced"})
 					}),
 					Label({
 						.width = 128,

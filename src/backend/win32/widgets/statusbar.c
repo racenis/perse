@@ -72,10 +72,10 @@ void perse_StatusBarCreateItem(perse_widget_t* widget) {
 	
 	status = widget->parent->child;
 	for (int i = 0; status; i++, status = status->next) {
-		const char* title = "status item";
-		perse_prop_str(title, TITLE, status, ITEM)
+		const char* text = "status item";
+		perse_prop_str(text, TEXT, status, ITEM)
 		
-		SendMessage(widget->parent->system, SB_SETTEXT, i, (LPARAM)title);
+		SendMessage(widget->parent->system, SB_SETTEXT, i, (LPARAM)text);
 	}
 
 	// system needs to be set to non-null

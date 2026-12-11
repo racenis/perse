@@ -42,7 +42,7 @@ Widget Root() {
 	
 	for (size_t i = 0; i < texts.size(); i++) {
 		items.push_back({Item({
-			.title = texts[i],
+			.text = texts[i],
 			.onclick = [=](){
 				set_selected(i);
 			}
@@ -56,7 +56,7 @@ Widget Root() {
 		.height = 240,
 		.x = -1,
 		.y = -1,
-		.title = "List Manager v1.0"
+		.text = "List Manager v1.0"
 	}) << Inside({
 		VerticalLayout({}) << Inside({
 			AbsoluteLayout({}),

@@ -426,7 +426,6 @@ Widget Item(ItemProps props) {
 	Widget widget_class(d, d, d, d, props.width, d, d, d, (void**)&widget);
 	widget->type = PERSE_WIDGET_ITEM;
 	
-	add_prop(widget, PERSE_NAME_TITLE, props.title);
 	add_prop(widget, PERSE_NAME_TEXT, props.text);
 	add_prop(widget, PERSE_NAME_ON_CLICK, props.onclick);
 	
@@ -506,7 +505,7 @@ Widget Window(WindowProps props) {
 	                    (void**)&widget);
 	widget->type = PERSE_WIDGET_WINDOW;
 	
-	add_prop(widget, PERSE_NAME_TITLE, props.title);
+	add_prop(widget, PERSE_NAME_TEXT, props.text);
 	
 	// for now we'll try this approach 
 	perse_property_t* p = perse_CreatePropertyCallback(temp_resize_callback);

@@ -38,7 +38,7 @@ Widget Root() {
 		.height = 240,
 		.x = -1,
 		.y = -1,
-		.title = "My program"
+		.text = "My program"
 	}) << Inside({
 		(vertical ? VerticalLayout({}) : HorizontalLayout({})) << Inside({
 			AbsoluteLayout({}),

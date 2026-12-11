@@ -78,13 +78,13 @@ void perse_ListBoxProcessCommand(perse_widget_t* widget, int wmEvent, long long 
 void perse_ListBoxCreateItem(perse_widget_t* widget) {
 	perse_property_t* p = NULL;
 	
-	const char* title = "list item";
-	perse_prop_str(title, TITLE, widget, ITEM)
+	const char* text = "list item";
+	perse_prop_str(text, TEXT, widget, ITEM)
 	
 	void* listbox = widget->parent->system;
 	int index = index_in_parent(widget);
 	
-	int insert = SendMessage(listbox, LB_INSERTSTRING, (WPARAM)index, (LPARAM)title);
+	int insert = SendMessage(listbox, LB_INSERTSTRING, (WPARAM)index, (LPARAM)text);
 	SendMessage(listbox, LB_SETITEMDATA, insert, (LPARAM)widget);
 	
 	// system needs to be set to non-null
@@ -111,9 +111,9 @@ void perse_ListBoxDestroyItem(perse_widget_t* widget) {
 
 void perse_ListBoxSetPropertyItem(perse_widget_t* widget, perse_property_t* p) {
 	switch (p->name) {
-	case PERSE_NAME_TITLE: {
-		const char* title = "list item";
-		perse_prop_str(title, TITLE, widget, ITEM)
+	case PERSE_NAME_TEXT: {
+		const char* text = "list item";
+		perse_prop_str(text, TEXT, widget, ITEM)
 		
 		void* listbox = widget->parent->system;
 		
@@ -129,7 +129,7 @@ void perse_ListBoxSetPropertyItem(perse_widget_t* widget, perse_property_t* p) {
 			}
 		}
 		
-		if (index == -1) perse_Log("ERROR WIN32:: listbox item title update not found\n");
+		if (index == -1) perse_Log("ERROR WIN32:: listbox item text update not found\n");
 		
 		// win32 API doesn't allow changing the text of a listbox
 		// item, so we have to re-create it
@@ -139,7 +139,7 @@ void perse_ListBoxSetPropertyItem(perse_widget_t* widget, perse_property_t* p) {
 		index = SendMessage(listbox,
 							LB_INSERTSTRING,
 							(WPARAM)index,
-							(LPARAM)title);
+							(LPARAM)text);
 		SendMessage(listbox, LB_SETITEMDATA, index, (LPARAM)widget);
 		
 		if (selected > 0) {

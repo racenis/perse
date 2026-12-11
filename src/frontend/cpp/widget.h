@@ -321,7 +321,6 @@ struct ScrollPanelProps {
 
 
 struct ItemProps {
-	Property<std::string> title;
 	Property<std::string> text;
 	
 	Property<int> width;
@@ -399,7 +398,7 @@ struct WindowProps {
 	Property<int> x;
 	Property<int> y;
 	
-	Property<std::string> title;
+	Property<std::string> text;
 };
 
 Widget ArrowButton(ArrowButtonProps);

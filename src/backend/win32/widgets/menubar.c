@@ -33,15 +33,15 @@ void perse_MenuBarProcessCommand(perse_widget_t* widget, int wmEvent, long long 
 }
 
 void perse_MenuBarCreateItem(perse_widget_t* widget) {
-	const char* title = "menu item";
-	perse_prop_str(title, TITLE, widget, ITEM)
+	const char* text = "menu item";
+	perse_prop_str(text, TEXT, widget, ITEM)
 
 	if (widget->parent->type == PERSE_WIDGET_MENU_BAR) {
 		widget->system = CreateMenu();
-		AppendMenu(widget->parent->system, MF_POPUP, (UINT_PTR)widget->system, title);
+		AppendMenu(widget->parent->system, MF_POPUP, (UINT_PTR)widget->system, text);
 	} else {
 		widget->system = (void*)(long long)1; // just any non-zero value
-		AppendMenu(widget->parent->system, MF_STRING, AllocateIndex(widget), title);
+		AppendMenu(widget->parent->system, MF_STRING, AllocateIndex(widget), text);
 	}
 
 	perse_widget_t* w = window(widget);

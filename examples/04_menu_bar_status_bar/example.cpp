@@ -20,25 +20,25 @@ Widget Root() {
 		.height = 240,
 		.x = -1,
 		.y = -1,
-		.title = "Menu Bar and Status Bar Example"
+		.text = "Menu Bar and Status Bar Example"
 	}) << Inside({
 		MenuBar({}) << Inside({
-			Item({.title = "File"}) << Inside({
-				Item({.title = "New"}),
-				Item({.title = "Open"}),
+			Item({.text = "File"}) << Inside({
+				Item({.text = "New"}),
+				Item({.text = "Open"}),
 			}),
-			Item({.title = "Menu"})  << Inside({
-				Item({.title = "Rat Pizza\t8.95 euro"}),
-				Item({.title = "Gutter Oil Fries\t2.20 euro"}),
-				Item({.title = "Moldy Burger\t4.30 euro"}),
-				Item({.title = "Soapwater\t1.00 euro"}),
+			Item({.text = "Menu"})  << Inside({
+				Item({.text = "Rat Pizza\t8.95 euro"}),
+				Item({.text = "Gutter Oil Fries\t2.20 euro"}),
+				Item({.text = "Moldy Burger\t4.30 euro"}),
+				Item({.text = "Soapwater\t1.00 euro"}),
 			}),
-			Item({.title = "Help"})
+			Item({.text = "Help"})
 		}),
 		StatusBar({}) << Inside({
-			Item({.title = "Status", .width = 50}),
-			Item({.title = "ENCHUNGIFIED", .width = 120}),
-			Item({.title = "10 days remaining..."})
+			Item({.text = "Status", .width = 50}),
+			Item({.text = "ENCHUNGIFIED", .width = 120}),
+			Item({.text = "10 days remaining..."})
 		}),
 		VerticalLayout({}) << Inside({
 			AbsoluteLayout({}),

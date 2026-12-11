@@ -7,9 +7,9 @@
 #include <commctrl.h>
 
 void perse_TextButtonCreate(perse_widget_t* widget) {
-	const char* title = "libperse button";
+	const char* text = "libperse button";
 	
-	perse_prop_str(title, TEXT, widget, TEXT_BUTTON)
+	perse_prop_str(text, TEXT, widget, TEXT_BUTTON)
 	
 	int position_x = widget->actual_pos.x;
 	int position_y = widget->actual_pos.y;
@@ -17,7 +17,7 @@ void perse_TextButtonCreate(perse_widget_t* widget) {
 	
 	HWND hwnd = CreateWindow( 
 		"BUTTON",
-		title,
+		text,
 		WS_TABSTOP | WS_VISIBLE | WS_CHILD | BS_PUSHBUTTON,
 		position_x, position_y,
 		widget->current_size.w, widget->current_size.h,

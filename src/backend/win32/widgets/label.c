@@ -7,8 +7,8 @@
 #include <commctrl.h>
 
 void perse_LabelCreate(perse_widget_t* widget) {
-	const char* title = "libperse label";
-	perse_prop_str(title, TEXT, widget, LABEL)
+	const char* text = "libperse label";
+	perse_prop_str(text, TEXT, widget, LABEL)
 	
 	int position_x = widget->actual_pos.x;
 	int position_y = widget->actual_pos.y;
@@ -16,7 +16,7 @@ void perse_LabelCreate(perse_widget_t* widget) {
 	
 	HWND hwnd = CreateWindow( 
 		"STATIC",
-		title,
+		text,
 		WS_CHILD | WS_VISIBLE,
 		position_x, position_y,
 		widget->current_size.w, widget->current_size.h,
