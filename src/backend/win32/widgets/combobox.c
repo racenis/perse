@@ -109,5 +109,85 @@ void perse_ComboBoxProcessCommand(perse_widget_t* widget, int wmEvent, long long
 				
 				perse_DestroyProperty(text);
 		} break;
-	} 
+	}
+}
+
+void perse_ComboBoxCreateItem(perse_widget_t* widget) {
+	perse_property_t* p = NULL;
+
+	const char* text = "combo box item";
+	perse_prop_str(text, TEXT, widget, ITEM)
+
+	const char* parent_text = NULL;
+	perse_prop_str(parent_text, TEXT, widget->parent, ITEM)
+
+	void* combobox = widget->parent->system;
+	int index = index_in_parent(widget);
+
+	int insert = SendMessage(combobox, CB_INSERTSTRING, (WPARAM)index, (LPARAM)text);
+	SendMessage(combobox, CB_SETITEMDATA, insert, (LPARAM)widget);
+
+	if (parent_text && strcmp(parent_text, text) == 0) {
+		SendMessage(combobox, CB_SETCURSEL, index, 0);
+	}
+
+	// system needs to be set to non-null
+	widget->system = (void*)(long long)index + 1;
+}
+
+void perse_ComboBoxDestroyItem(perse_widget_t* widget) {
+	void* listbox = widget->parent->system;
+		
+	int count = (int)SendMessage(listbox, CB_GETCOUNT, 0, 0);
+	if (count == CB_ERR) perse_Log("ERROR WIN32:: CB_GETCOUNT return CB_ERR\n");
+	
+	int index = -1;
+	for (int i = 0; i < count; i++) {
+		LPARAM data = SendMessage(listbox, CB_GETITEMDATA, i, 0);
+		if (data == (LPARAM)widget) {
+			SendMessage(listbox, CB_DELETESTRING, i, 0);
+			break;
+		}
+	}
+	
+	widget->system = NULL;
+}
+
+void perse_ComboBoxSetPropertyItem(perse_widget_t* widget, perse_property_t* p) {
+	switch (p->name) {
+		case PERSE_NAME_TEXT: {
+			const char* text = "combo box item";
+			perse_prop_str(text, TEXT, widget, ITEM)
+			
+			void* combobox = widget->parent->system;
+			
+			int count = (int)SendMessage(combobox, CB_GETCOUNT, 0, 0);
+			if (count == CB_ERR) perse_Log("ERROR WIN32:: CB_GETCOUNT return CB_ERR\n");
+			
+			int index = -1;
+			for (int i = 0; i < count; i++) {
+				LPARAM data = SendMessage(combobox, CB_GETITEMDATA, i, 0);
+				if (data == (LPARAM)widget) {
+					index = i;
+					break;
+				}
+			}
+			
+			if (index == -1) perse_Log("ERROR WIN32:: COMBO_BOX item TEXT update not found\n");
+			
+			// win32 API doesn't allow changing the text of a combobox
+			// item, so we have to re-create it
+			SendMessage(combobox, CB_DELETESTRING, (WPARAM)index, 0);
+			index = SendMessage(combobox,
+								CB_INSERTSTRING,
+								(WPARAM)index,
+								(LPARAM)text);
+			SendMessage(combobox, CB_SETITEMDATA, index, (LPARAM)widget);
+			
+			// system needs to be set to non-null
+			widget->system = (void*)(long long)index + 1;
+		} break;
+		default:
+			break;
+	}
 }
