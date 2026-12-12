@@ -26,11 +26,8 @@ Widget Root() {
 	}) << Inside({
 		TabGroup({}) << Inside({
 			TabPanel({.text = "Question"}) << Inside({
-				VerticalLayout({
-					.width = 320,
-					.height = 220,
-					.y = 80
-				}) << Inside({
+				VerticalLayout({}) << Inside({
+					AbsoluteLayout({}),
 					Label({
 						.width = 128,
 						.height = 24,
@@ -40,7 +37,8 @@ Widget Root() {
 						.width = 128,
 						.height = 24,
 						.text = "Nope!"
-					})
+					}),
+					AbsoluteLayout({})
 				})
 			}),
 			TabPanel({.text = "Recipe?"}) << Inside({
@@ -49,6 +47,7 @@ Widget Root() {
 					.height = 220,
 					.y = 80
 				}) << Inside({
+					AbsoluteLayout({}),
 					ListBox({
 						.width = 128,
 						.height = 96
@@ -62,23 +61,26 @@ Widget Root() {
 						.width = 128,
 						.height = 24,
 						.text = "Could this be a recipe?"
-					})
+					}),
+					AbsoluteLayout({})
 				})
 			}),
 			TabPanel({.text = "Info"}) << Inside({
-				Label({
-					.width = 100,
-					.height = 100,
-					.x = 100,
-					.y = 100,
-					.text = "Example #3 (C) 2025"
-				}),
-				Label({
-					.width = 100,
-					.height = 100,
-					.x = 100,
-					.y = 124,
-					.text = "Available under MIT license"
+				AbsoluteLayout({}) << Inside({
+					Label({
+						.width = 100,
+						.height = 100,
+						.x = 100,
+						.y = 100,
+						.text = "Example #3 (C) 2025"
+					}),
+					Label({
+						.width = 100,
+						.height = 100,
+						.x = 100,
+						.y = 124,
+						.text = "Available under MIT license"
+					})
 				})
 			})
 		})

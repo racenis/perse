@@ -83,6 +83,11 @@ Widget Root() {
 					.height = 24,
 					.text = "Add",
 					.onclick = [=]() mutable {
+						if (new_text == "") {
+							std::cout << "cannot add empty!!" << std::endl;
+							return;
+						}
+						
 						texts.push_back(new_text);
 						set_texts(texts);
 						

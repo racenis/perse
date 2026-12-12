@@ -208,6 +208,26 @@ static void calculate_want(perse_widget_t* widget) {
 	
 	// otherwise we calculate the want size
 	switch (widget->type) {
+		case PERSE_WIDGET_ABSOLUTE_LAYOUT: {
+			int min_width = -1;
+			int min_height = -1;
+			
+			for (perse_widget_t* c = widget->child; c; c = c->next) {
+				if (c->constraint_size.min.w > min_width) {
+					min_width = c->constraint_size.min.w;
+				}
+				if (c->constraint_size.min.h > min_height) {
+					min_height = c->constraint_size.min.h;
+				}
+			}
+			
+			widget->want_size.min.w = min_width;
+			widget->want_size.min.h = min_height;
+			
+			widget->want_size.max.w = widget->constraint_size.max.w;
+			widget->want_size.max.h = widget->constraint_size.max.h;
+		}
+		
 		case PERSE_WIDGET_HORIZONTAL_LAYOUT: {
 			// min height -> largest child min height
 			// min width -> sum of child min width
@@ -259,44 +279,67 @@ static void calculate_want(perse_widget_t* widget) {
 		case PERSE_WIDGET_SPLITTER_LAYOUT:
 		case PERSE_WIDGET_FLEX_LAYOUT:
 		
+		// default layout, stretch all children to fit into the widget
+		default:
+		case PERSE_WIDGET_TAB_PANEL:
+		case PERSE_WIDGET_PANEL:
+		case PERSE_WIDGET_GROUP_PANEL:
+		case PERSE_WIDGET_SCROLL_PANEL: {
+			memcpy(&widget->want_size, &widget->constraint_size,
+					sizeof(widget->want_size));
+			
+			if (!widget->child || widget->child->next) break;
+			
+			// if there is a single child, allow it to stretch the parent
+			if (widget->want_size.min.w < widget->child->want_size.min.w) {
+				widget->want_size.min.w = widget->child->want_size.min.w;
+			}
+			
+			if (widget->want_size.min.h < widget->child->want_size.min.h) {
+				widget->want_size.min.h = widget->child->want_size.min.h;
+			}
+			
+			if (widget->want_size.max.w > widget->child->want_size.max.w) {
+				widget->want_size.max.w = widget->child->want_size.max.w;
+			}
+			
+			if (widget->want_size.max.h > widget->child->want_size.max.h) {
+				widget->want_size.max.h = widget->child->want_size.max.h;
+			}
+		} break;
+		
+		// windows may be resized by user, so we just keep whatever size the
+		// window may want
+		case PERSE_WIDGET_WINDOW:
+		
+		// tab group resizes the tabs to be the same size as it, so their
+		// sizes are irrelevant
+		case PERSE_WIDGET_TAB_GROUP:
+		
 		// child widgets irrelevant; copy contraint into want
+		case PERSE_WIDGET_MENU_BAR:
+		case PERSE_WIDGET_STATUS_BAR:
 		case PERSE_WIDGET_ITEM:
+		case PERSE_WIDGET_ARROW_BUTTON:
+		case PERSE_WIDGET_TEXT_BUTTON:
+		case PERSE_WIDGET_IMAGE_BUTTON:
+		case PERSE_WIDGET_COMBO_BOX:
+		case PERSE_WIDGET_CHECK_BOX:
+		case PERSE_WIDGET_RADIO_BUTTON:
 		case PERSE_WIDGET_LIST_BOX:
+		case PERSE_WIDGET_TEXT_BOX:
+		case PERSE_WIDGET_TEXT_AREA:
+		case PERSE_WIDGET_LABEL:
+		case PERSE_WIDGET_DATE_PICKER:
+		case PERSE_WIDGET_IP_ADDRESS_PICKER:
+		case PERSE_WIDGET_IMAGE:
+		case PERSE_WIDGET_CANVAS:
+		case PERSE_WIDGET_PROGRESS_BAR:
+		case PERSE_WIDGET_PROPERTY_LIST:
+		case PERSE_WIDGET_TREE_VIEW:
 			memcpy(&widget->want_size, &widget->constraint_size,
 				sizeof(widget->want_size));
 		break;
-		
-		// window just stretches its child to be same size as it is
-		case PERSE_WIDGET_WINDOW:
-			for (perse_widget_t* c = widget->child; c; c = c->next) {
-				c->want_size.min.w = widget->current_size.w;
-				c->want_size.min.h = widget->current_size.h;
-				
-				c->want_size.max.w = widget->current_size.w;
-				c->want_size.max.h = widget->current_size.h;
-			}
-		break;
-		
-		case PERSE_WIDGET_ABSOLUTE_LAYOUT:
-		default: {
-			int min_width = -1;
-			int min_height = -1;
-			
-			for (perse_widget_t* c = widget->child; c; c = c->next) {
-				if (c->constraint_size.min.w > min_width) {
-					min_width = c->constraint_size.min.w;
-				}
-				if (c->constraint_size.min.h > min_height) {
-					min_height = c->constraint_size.min.h;
-				}
-			}
-			
-			widget->want_size.min.w = min_width;
-			widget->want_size.min.h = min_height;
-			
-			widget->want_size.max.w = widget->constraint_size.max.w;
-			widget->want_size.max.h = widget->constraint_size.max.h;
-		}
 	}
 }
 
@@ -312,6 +355,28 @@ static void calculate_size(perse_widget_t* widget) {
 	
 	// for each child, calculate their SIZE based on their WANT
 	switch (widget->type) {
+		case PERSE_WIDGET_ABSOLUTE_LAYOUT: {
+			const int default_size = 32;
+			
+			for (perse_widget_t* w = widget->child; w; w = w->next) {
+				if (w->constraint_size.min.w > 0) {
+					w->current_size.w = w->constraint_size.min.w;
+				} else if (w->constraint_size.max.w > 0) {
+					w->current_size.w = w->constraint_size.max.w;
+				} else {
+					w->current_size.w = default_size;
+				}
+				
+				if (w->constraint_size.min.h > 0) {
+					w->current_size.h = w->constraint_size.min.h;
+				} else if (w->constraint_size.max.h > 0) {
+					w->current_size.h = w->constraint_size.max.h;
+				} else {
+					w->current_size.h = default_size;
+				}
+			}
+		} break;
+		
 		case PERSE_WIDGET_HORIZONTAL_LAYOUT: {
 			
 			// mark all as unprocessed
@@ -437,42 +502,63 @@ static void calculate_size(perse_widget_t* widget) {
 		case PERSE_WIDGET_SPLITTER_LAYOUT:
 		case PERSE_WIDGET_FLEX_LAYOUT:
 		
-		// do not process; child layout irrelevant
-		case PERSE_WIDGET_ITEM:
-		case PERSE_WIDGET_LIST_BOX:
-		case PERSE_WIDGET_TEXT_BOX:
-		break;
+		// default layout, set the size to fit all children in parent
+		default:
+		case PERSE_WIDGET_TAB_PANEL:
+		case PERSE_WIDGET_PANEL:
+		case PERSE_WIDGET_GROUP_PANEL:
+		case PERSE_WIDGET_SCROLL_PANEL:
+		case PERSE_WIDGET_WINDOW: {
+			int child_count = 0;
+			for (perse_widget_t* c = widget->child; c; c = c->next) {
+				if (perse_IsTypeSizeable(c->type)) child_count++;
+			}
+			if (child_count == 0) child_count = 1; // avoid divide by zero
+			
+			// root widgets may have widget->current_size.w/.h set to zero
+			const int this_height = widget->current_size.h ? widget->current_size.h : widget->constraint_size.min.h;
+			const int this_width = widget->current_size.w ? widget->current_size.w : widget->constraint_size.min.w;
+			const int widget_height = this_height / child_count;
+			
+			for (perse_widget_t* c = widget->child; c; c = c->next) {
+				if (!perse_IsTypeSizeable(c->type)) continue;
+				
+				c->current_size.w = this_width;
+				c->current_size.h = widget_height;
+			}
+			
+		} break;
 		
-		// idk, this might cause issues if more than one child for window
-		case PERSE_WIDGET_WINDOW:
+		// tab group resizes the tabs to be the same size as it
+		case PERSE_WIDGET_TAB_GROUP: {
 			for (perse_widget_t* w = widget->child; w; w = w->next) {
 				w->current_size.w = widget->current_size.w;
 				w->current_size.h = widget->current_size.h;
 			}
-			break;
+		} break;
 		
-		case PERSE_WIDGET_ABSOLUTE_LAYOUT:
-		default: {
-			const int default_size = 32;
-			
-			for (perse_widget_t* w = widget->child; w; w = w->next) {
-				if (w->constraint_size.min.w > 0) {
-					w->current_size.w = w->constraint_size.min.w;
-				} else if (w->constraint_size.max.w > 0) {
-					w->current_size.w = w->constraint_size.max.w;
-				} else {
-					w->current_size.w = default_size;
-				}
-				
-				if (w->constraint_size.min.h > 0) {
-					w->current_size.h = w->constraint_size.min.h;
-				} else if (w->constraint_size.max.h > 0) {
-					w->current_size.h = w->constraint_size.max.h;
-				} else {
-					w->current_size.h = default_size;
-				}
-			}
-		}
+		// do not process; child layout irrelevant
+		case PERSE_WIDGET_MENU_BAR:
+		case PERSE_WIDGET_STATUS_BAR:
+		case PERSE_WIDGET_ITEM:
+		case PERSE_WIDGET_ARROW_BUTTON:
+		case PERSE_WIDGET_TEXT_BUTTON:
+		case PERSE_WIDGET_IMAGE_BUTTON:
+		case PERSE_WIDGET_COMBO_BOX:
+		case PERSE_WIDGET_CHECK_BOX:
+		case PERSE_WIDGET_RADIO_BUTTON:
+		case PERSE_WIDGET_LIST_BOX:
+		case PERSE_WIDGET_TEXT_BOX:
+		case PERSE_WIDGET_TEXT_AREA:
+		case PERSE_WIDGET_LABEL:
+		case PERSE_WIDGET_DATE_PICKER:
+		case PERSE_WIDGET_IP_ADDRESS_PICKER:
+		case PERSE_WIDGET_IMAGE:
+		case PERSE_WIDGET_CANVAS:
+		case PERSE_WIDGET_PROGRESS_BAR:
+		case PERSE_WIDGET_PROPERTY_LIST:
+		case PERSE_WIDGET_TREE_VIEW:
+		break;
 	}
 	
 	for (perse_widget_t* w = widget->child; w; w = w->next) {
@@ -487,6 +573,10 @@ static void calculate_position(perse_widget_t* widget) {
 
 	// for each child, calculate their SIZE based on their WANT
 	switch (widget->type) {
+		case PERSE_WIDGET_ABSOLUTE_LAYOUT:
+			// absolute layout - position remains as was set
+			break;
+		
 		case PERSE_WIDGET_HORIZONTAL_LAYOUT: {
 			int current_w = 0;
 			for (perse_widget_t* w = widget->child; w; w = w->next) {
@@ -526,16 +616,53 @@ static void calculate_position(perse_widget_t* widget) {
 		case PERSE_WIDGET_SPLITTER_LAYOUT:
 		case PERSE_WIDGET_FLEX_LAYOUT:
 		
+		// default layout, stack all children vertically, leave no gaps
+		default:
+		case PERSE_WIDGET_TAB_PANEL:
+		case PERSE_WIDGET_PANEL:
+		case PERSE_WIDGET_GROUP_PANEL:
+		case PERSE_WIDGET_SCROLL_PANEL:
+		case PERSE_WIDGET_WINDOW: {
+			int last_y = 0;
+			for (perse_widget_t* w = widget->child; w; w = w->next) {
+				if (!perse_IsTypeSizeable(w->type)) continue;
+				
+				w->position.x = 0;
+				w->position.y = last_y;
+				
+				last_y += w->current_size.h;
+			}
+		} break;
+		
+		case PERSE_WIDGET_TAB_GROUP: {
+			for (perse_widget_t* w = widget->child; w; w = w->next) {
+				w->position.x = 0;
+				w->position.y = 0;
+			}
+		} break;
+		
 		// do not process; child layout irrelevant
+		case PERSE_WIDGET_MENU_BAR:
+		case PERSE_WIDGET_STATUS_BAR:
 		case PERSE_WIDGET_ITEM:
+		case PERSE_WIDGET_ARROW_BUTTON:
+		case PERSE_WIDGET_TEXT_BUTTON:
+		case PERSE_WIDGET_IMAGE_BUTTON:
+		case PERSE_WIDGET_COMBO_BOX:
+		case PERSE_WIDGET_CHECK_BOX:
+		case PERSE_WIDGET_RADIO_BUTTON:
 		case PERSE_WIDGET_LIST_BOX:
 		case PERSE_WIDGET_TEXT_BOX:
+		case PERSE_WIDGET_TEXT_AREA:
+		case PERSE_WIDGET_LABEL:
+		case PERSE_WIDGET_DATE_PICKER:
+		case PERSE_WIDGET_IP_ADDRESS_PICKER:
+		case PERSE_WIDGET_IMAGE:
+		case PERSE_WIDGET_CANVAS:
+		case PERSE_WIDGET_PROGRESS_BAR:
+		case PERSE_WIDGET_PROPERTY_LIST:
+		case PERSE_WIDGET_TREE_VIEW:
 		return;
-		
-		case PERSE_WIDGET_ABSOLUTE_LAYOUT:
-		default:
-			// absolute layout - position remains as was set
-			break;
 	}
 	
 	// then calculate absolute position

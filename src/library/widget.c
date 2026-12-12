@@ -286,10 +286,10 @@ int perse_IsTypeSizeable(perse_widget_type_t type) {
 		
 		// neither are items
 		case PERSE_WIDGET_ITEM:
-			return 0;
 		
 		// tab panels size with their groups
 		case PERSE_WIDGET_TAB_PANEL:
+			return 0;
 		
 		// all layouts are sizeable
 		case PERSE_WIDGET_ABSOLUTE_LAYOUT:
