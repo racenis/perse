@@ -574,6 +574,12 @@ static void calculate_position(perse_widget_t* widget) {
 	// child position is determined by their parent, if reached leaf, return
 	if (!widget->child) return;
 
+	// allow root widget to position itself
+	if (!widget->parent) {
+		widget->absolute.x = widget->position.x;
+		widget->absolute.y = widget->position.y;
+	}
+	
 	// for each child, calculate their SIZE based on their WANT
 	switch (widget->type) {
 		case PERSE_WIDGET_ABSOLUTE_LAYOUT:

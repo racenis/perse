@@ -178,6 +178,8 @@ void perse_WindowCreate(perse_widget_t* widget) {
 	DWORD dwStyle = WS_OVERLAPPEDWINDOW;
 	DWORD dwExStyle = 0;
 
+	if (widget->parent) dwStyle = WS_OVERLAPPED | WS_CAPTION | WS_THICKFRAME;
+	
 	RECT desired_rect = { 0, 0, widget->current_size.w, widget->current_size.h};
 
 	AdjustWindowRectEx(
@@ -190,6 +192,19 @@ void perse_WindowCreate(perse_widget_t* widget) {
 	int requiredWidth = desired_rect.right - desired_rect.left;
 	int requiredHeight = desired_rect.bottom - desired_rect.top;
 
+	int position_x = widget->actual_pos.x;
+	int position_y = widget->actual_pos.y;
+	
+	if (position_x < 0) {
+		int screenWidth = GetSystemMetrics(SM_CXSCREEN);
+		position_x = (screenWidth - requiredWidth) / 2;
+	}
+	
+	if (position_y < 0) {
+		int screenHeight = GetSystemMetrics(SM_CYSCREEN);
+		position_y = (screenHeight - requiredHeight) / 2;
+	}
+	
 	// create the window
 	HWND hwnd = CreateWindowEx(
 		dwExStyle,
@@ -197,7 +212,7 @@ void perse_WindowCreate(perse_widget_t* widget) {
 		text,
 		dwStyle,
 
-		widget->actual_pos.x, widget->actual_pos.y,
+		position_x, position_y,
 		requiredWidth, requiredHeight,
 
 		NULL,       // Parent window
