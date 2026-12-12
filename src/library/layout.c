@@ -283,8 +283,7 @@ static void calculate_want(perse_widget_t* widget) {
 		default:
 		case PERSE_WIDGET_TAB_PANEL:
 		case PERSE_WIDGET_PANEL:
-		case PERSE_WIDGET_GROUP_PANEL:
-		case PERSE_WIDGET_SCROLL_PANEL: {
+		case PERSE_WIDGET_GROUP_PANEL: {
 			memcpy(&widget->want_size, &widget->constraint_size,
 					sizeof(widget->want_size));
 			
@@ -315,6 +314,10 @@ static void calculate_want(perse_widget_t* widget) {
 		// tab group resizes the tabs to be the same size as it, so their
 		// sizes are irrelevant
 		case PERSE_WIDGET_TAB_GROUP:
+		
+		// scroll panel must not touch its child, as its size is used to
+		// determine the scrollable area
+		case PERSE_WIDGET_SCROLL_PANEL:
 		
 		// child widgets irrelevant; copy contraint into want
 		case PERSE_WIDGET_MENU_BAR:
@@ -507,7 +510,6 @@ static void calculate_size(perse_widget_t* widget) {
 		case PERSE_WIDGET_TAB_PANEL:
 		case PERSE_WIDGET_PANEL:
 		case PERSE_WIDGET_GROUP_PANEL:
-		case PERSE_WIDGET_SCROLL_PANEL:
 		case PERSE_WIDGET_WINDOW: {
 			int child_count = 0;
 			for (perse_widget_t* c = widget->child; c; c = c->next) {
@@ -538,6 +540,7 @@ static void calculate_size(perse_widget_t* widget) {
 		} break;
 		
 		// do not process; child layout irrelevant
+		case PERSE_WIDGET_SCROLL_PANEL:
 		case PERSE_WIDGET_MENU_BAR:
 		case PERSE_WIDGET_STATUS_BAR:
 		case PERSE_WIDGET_ITEM:
@@ -621,7 +624,6 @@ static void calculate_position(perse_widget_t* widget) {
 		case PERSE_WIDGET_TAB_PANEL:
 		case PERSE_WIDGET_PANEL:
 		case PERSE_WIDGET_GROUP_PANEL:
-		case PERSE_WIDGET_SCROLL_PANEL:
 		case PERSE_WIDGET_WINDOW: {
 			int last_y = 0;
 			for (perse_widget_t* w = widget->child; w; w = w->next) {
@@ -640,6 +642,8 @@ static void calculate_position(perse_widget_t* widget) {
 				w->position.y = 0;
 			}
 		} break;
+		
+		case PERSE_WIDGET_SCROLL_PANEL: break;
 		
 		// do not process; child layout irrelevant
 		case PERSE_WIDGET_MENU_BAR:
