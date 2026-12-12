@@ -66,6 +66,13 @@ Widget& Widget::operator<<(std::initializer_list<Widget> children){
 			continue;
 		}
 		
+		if (!perse_CanAddChild((perse_widget*)this->ptr, (perse_widget*)widget.ptr)) {
+			perse_Log("CPP:: cannot add widget of %i type to widget of %i type!\n",
+					  ((perse_widget*)widget.ptr)->type,
+					  ((perse_widget*)this->ptr)->type);
+			continue;
+		}
+		
 		perse_AddChild((perse_widget*)this->ptr, (perse_widget*)widget.ptr);
 	}
 	
@@ -87,6 +94,13 @@ Widget& Widget::operator<<(std::vector<Widget> children) {
 			continue;
 		}
 		
+		if (!perse_CanAddChild((perse_widget*)this->ptr, (perse_widget*)widget->ptr)) {
+			perse_Log("CPP:: cannot add widget of %i type to widget of %i type!\n",
+					  ((perse_widget*)widget->ptr)->type,
+					  ((perse_widget*)this->ptr)->type);
+			continue;
+		}
+		
 		perse_SetParent((perse_widget*)widget->ptr, (perse_widget*)this->ptr);
 	}
 	
@@ -103,6 +117,13 @@ Widget& Widget::operator<<(Widget child) {
 	
 	if (!child.ptr) {
 		perse_Log("CPP:: attempted use of invalid widget (accidental reuse?)\n");
+		return *this;
+	}
+	
+	if (!perse_CanAddChild((perse_widget*)this->ptr, (perse_widget*)child.ptr)) {
+		perse_Log("CPP:: cannot add widget of %i type to widget of %i type!\n",
+				  ((perse_widget*)child.ptr)->type,
+				  ((perse_widget*)this->ptr)->type);
 		return *this;
 	}
 	

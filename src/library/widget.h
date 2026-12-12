@@ -104,6 +104,9 @@ void perse_AddProperty(perse_widget_t* widget, perse_property_t* property);
 void perse_RemoveProperty(perse_widget_t* widget, perse_property_t* property);
 
 void perse_AddChild(perse_widget_t* widget, perse_widget_t* child);
+int perse_CanAddChild(perse_widget_t* widget, perse_widget_t* child);
 
+int perse_IsTypeSizeable(perse_widget_type_t type);
+int perse_IsTypeLayout(perse_widget_type_t type);
 
 #endif // PERSE_WIDGET_H

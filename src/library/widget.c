@@ -215,3 +215,157 @@ void perse_AddChild(perse_widget_t* widget, perse_widget_t* child) {
 		child->parent = widget;
 	}
 }
+
+/// Checks if a child can be added to a widget as a child.
+/// Should be called before perse_AddChild(), as that function doesn't check for
+/// a valid child type for compatibility reasons.
+int perse_CanAddChild(perse_widget_t* widget, perse_widget_t* child) {
+	switch (widget->type) {
+		case PERSE_WIDGET_INVALID:	return 0;
+		
+		case PERSE_WIDGET_ABSOLUTE_LAYOUT:		return perse_IsTypeSizeable(child->type);
+		case PERSE_WIDGET_HORIZONTAL_LAYOUT:	return perse_IsTypeSizeable(child->type);
+		case PERSE_WIDGET_VERTICAL_LAYOUT:		return perse_IsTypeSizeable(child->type);
+		case PERSE_WIDGET_GRID_LAYOUT:			return perse_IsTypeSizeable(child->type);
+		case PERSE_WIDGET_FLOW_LAYOUT:			return perse_IsTypeSizeable(child->type);
+		case PERSE_WIDGET_SPLITTER_LAYOUT:		return perse_IsTypeSizeable(child->type);
+		case PERSE_WIDGET_FLEX_LAYOUT:			return perse_IsTypeSizeable(child->type);
+		
+		case PERSE_WIDGET_WINDOW:				return 1;
+		case PERSE_WIDGET_MENU_BAR:				return child->type == PERSE_WIDGET_ITEM;
+		case PERSE_WIDGET_STATUS_BAR:			return child->type == PERSE_WIDGET_ITEM;
+		
+		case PERSE_WIDGET_ITEM:					return child->type == PERSE_WIDGET_ITEM;
+		
+		case PERSE_WIDGET_TAB_PANEL:			return perse_IsTypeSizeable(child->type);
+		case PERSE_WIDGET_TAB_GROUP:			return child->type == PERSE_WIDGET_TAB_PANEL;
+		
+		case PERSE_WIDGET_PANEL:				return perse_IsTypeSizeable(child->type);
+		
+		case PERSE_WIDGET_GROUP_PANEL:			return perse_IsTypeSizeable(child->type);
+		case PERSE_WIDGET_SCROLL_PANEL:			return perse_IsTypeSizeable(child->type);
+		
+		case PERSE_WIDGET_ARROW_BUTTON:			return 0;
+		case PERSE_WIDGET_TEXT_BUTTON:			return 0;
+		case PERSE_WIDGET_IMAGE_BUTTON:			return 0;
+		case PERSE_WIDGET_COMBO_BOX:			return child->type == PERSE_WIDGET_ITEM;
+		
+		case PERSE_WIDGET_CHECK_BOX:			return 0;
+		case PERSE_WIDGET_RADIO_BUTTON:			return 0;
+		case PERSE_WIDGET_LIST_BOX:				return child->type == PERSE_WIDGET_ITEM;
+		
+		case PERSE_WIDGET_TEXT_BOX:				return 0;
+		case PERSE_WIDGET_TEXT_AREA:			return 0;
+		
+		case PERSE_WIDGET_LABEL:				return 0;
+		
+		case PERSE_WIDGET_DATE_PICKER:			return 0;
+		case PERSE_WIDGET_IP_ADDRESS_PICKER:	return 0;
+		
+		case PERSE_WIDGET_IMAGE:				return 0;
+		case PERSE_WIDGET_CANVAS:				return 0;
+		
+		case PERSE_WIDGET_PROGRESS_BAR:			return 0;
+		case PERSE_WIDGET_PROPERTY_LIST:		return 0;
+		
+		case PERSE_WIDGET_TREE_VIEW:			return 0;
+	}
+}
+
+int perse_IsTypeSizeable(perse_widget_type_t type) {
+	switch (type) {
+		case PERSE_WIDGET_INVALID:
+		default:
+		
+		// we don't consider windows sizeable
+		case PERSE_WIDGET_WINDOW:
+		
+		// menu and status bars are non sizeable
+		case PERSE_WIDGET_MENU_BAR:
+		case PERSE_WIDGET_STATUS_BAR:
+		
+		// neither are items
+		case PERSE_WIDGET_ITEM:
+			return 0;
+		
+		// tab panels size with their groups
+		case PERSE_WIDGET_TAB_PANEL:
+		
+		// all layouts are sizeable
+		case PERSE_WIDGET_ABSOLUTE_LAYOUT:
+		case PERSE_WIDGET_HORIZONTAL_LAYOUT:
+		case PERSE_WIDGET_VERTICAL_LAYOUT:
+		case PERSE_WIDGET_GRID_LAYOUT:
+		case PERSE_WIDGET_FLOW_LAYOUT:
+		case PERSE_WIDGET_SPLITTER_LAYOUT:
+		case PERSE_WIDGET_FLEX_LAYOUT:
+		
+		// containers are too
+		case PERSE_WIDGET_TAB_GROUP:
+		case PERSE_WIDGET_PANEL:
+		case PERSE_WIDGET_GROUP_PANEL:
+		case PERSE_WIDGET_SCROLL_PANEL:
+		
+		// rest are widgets
+		case PERSE_WIDGET_ARROW_BUTTON:
+		case PERSE_WIDGET_TEXT_BUTTON:
+		case PERSE_WIDGET_IMAGE_BUTTON:
+		case PERSE_WIDGET_COMBO_BOX:
+		case PERSE_WIDGET_CHECK_BOX:
+		case PERSE_WIDGET_RADIO_BUTTON:
+		case PERSE_WIDGET_LIST_BOX:
+		case PERSE_WIDGET_TEXT_BOX:
+		case PERSE_WIDGET_TEXT_AREA:
+		case PERSE_WIDGET_LABEL:
+		case PERSE_WIDGET_DATE_PICKER:
+		case PERSE_WIDGET_IP_ADDRESS_PICKER:
+		case PERSE_WIDGET_IMAGE:
+		case PERSE_WIDGET_CANVAS:
+		case PERSE_WIDGET_PROGRESS_BAR:
+		case PERSE_WIDGET_PROPERTY_LIST:
+		case PERSE_WIDGET_TREE_VIEW:
+			return 1;
+	}
+}
+
+int perse_IsTypeLayout(perse_widget_type_t type) {
+	switch (type) {
+		case PERSE_WIDGET_ABSOLUTE_LAYOUT:
+		case PERSE_WIDGET_HORIZONTAL_LAYOUT:
+		case PERSE_WIDGET_VERTICAL_LAYOUT:
+		case PERSE_WIDGET_GRID_LAYOUT:
+		case PERSE_WIDGET_FLOW_LAYOUT:
+		case PERSE_WIDGET_SPLITTER_LAYOUT:
+		case PERSE_WIDGET_FLEX_LAYOUT:
+			return 1;
+		case PERSE_WIDGET_INVALID:
+		case PERSE_WIDGET_WINDOW:
+		case PERSE_WIDGET_MENU_BAR:
+		case PERSE_WIDGET_STATUS_BAR:
+		case PERSE_WIDGET_ITEM:
+		case PERSE_WIDGET_TAB_PANEL:
+		case PERSE_WIDGET_TAB_GROUP:
+		case PERSE_WIDGET_PANEL:
+		case PERSE_WIDGET_GROUP_PANEL:
+		case PERSE_WIDGET_SCROLL_PANEL:
+		case PERSE_WIDGET_ARROW_BUTTON:
+		case PERSE_WIDGET_TEXT_BUTTON:
+		case PERSE_WIDGET_IMAGE_BUTTON:
+		case PERSE_WIDGET_COMBO_BOX:
+		case PERSE_WIDGET_CHECK_BOX:
+		case PERSE_WIDGET_RADIO_BUTTON:
+		case PERSE_WIDGET_LIST_BOX:
+		case PERSE_WIDGET_TEXT_BOX:
+		case PERSE_WIDGET_TEXT_AREA:
+		case PERSE_WIDGET_LABEL:
+		case PERSE_WIDGET_DATE_PICKER:
+		case PERSE_WIDGET_IP_ADDRESS_PICKER:
+		case PERSE_WIDGET_IMAGE:
+		case PERSE_WIDGET_CANVAS:
+		case PERSE_WIDGET_PROGRESS_BAR:
+		case PERSE_WIDGET_PROPERTY_LIST:
+		case PERSE_WIDGET_TREE_VIEW:
+		default:
+			return 0;
+	}
+}
