@@ -51,7 +51,7 @@ static LRESULT CALLBACK perse_WindowProc(HWND hwnd, UINT uMsg, WPARAM wParam, LP
 
 	case WM_NOTIFY: {
 		int wmId = LOWORD(wParam);
-		int wmEvent = HIWORD(wParam); // this isn't used?? TODO: fix
+		int wmEvent = HIWORD(wParam);
 		
 		perse_widget_t* widget = LookupWidget(wmId);
 		
@@ -150,7 +150,6 @@ void perse_WindowCreate(perse_widget_t* widget) {
 	static WNDCLASS wc = {};
 
 	if (!registered_class) {
-		// TODO: check if this actually works
 		INITCOMMONCONTROLSEX icc = {0};
 		icc.dwSize = sizeof(icc);
 		icc.dwICC = ICC_WIN95_CLASSES;

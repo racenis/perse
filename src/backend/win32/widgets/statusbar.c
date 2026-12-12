@@ -7,7 +7,7 @@
 #include <commctrl.h>
 
 void perse_StatusBarCreate(perse_widget_t* widget) {
-	perse_widget_t* w = window(widget);
+	perse_widget_t* w = ancestor_of_type(widget, PERSE_WIDGET_WINDOW);
 			
 	HWND hwnd = CreateWindow( 
 		STATUSCLASSNAME,

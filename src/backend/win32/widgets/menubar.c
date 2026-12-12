@@ -44,7 +44,7 @@ void perse_MenuBarCreateItem(perse_widget_t* widget) {
 		AppendMenu(widget->parent->system, MF_STRING, AllocateIndex(widget), text);
 	}
 
-	perse_widget_t* w = window(widget);
+	perse_widget_t* w = ancestor_of_type(widget, PERSE_WIDGET_WINDOW);
 	DrawMenuBar(w->system);
 }
 

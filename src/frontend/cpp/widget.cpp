@@ -79,7 +79,6 @@ Widget& Widget::operator<<(std::initializer_list<Widget> children){
 	return *this;
 }
 
-// TODO: check if we actually need this???
 Widget& Widget::operator<<(std::vector<Widget> children) {
 	for (auto widget = children.rbegin(); widget != children.rend(); ++widget) {
 		if (widget->render_index != GetRenderCacheIndex()) {

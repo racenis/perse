@@ -10,9 +10,7 @@ void perse_TabPanelCreate(perse_widget_t* widget) {
 	perse_property_t* p = NULL;
 	const char* text = "libperse tab";
 	perse_prop_str(text, TEXT, widget, TAB_PANEL)
-
-	// TODO: do a check for parent type
-
+	
 	TCITEM tie;
 	tie.mask = TCIF_TEXT;
 
@@ -37,7 +35,6 @@ void perse_TabPanelSetProperty(perse_widget_t* widget, perse_property_t* p) {
 				p->changed = 0;
 			}
 			
-			// TODO: assert that parent is group && inited
 			perse_widget_t* parent = widget->parent;
 			
 			TCITEM tie;
