@@ -29,6 +29,27 @@ static void set_scrollbar(perse_widget_t* widget, int dir, int position) {
 		data->scroll_y = scroll_info.nPos;
 	}
 	
+	perse_property_t* scroll_x = perse_CreatePropertyInteger(data->scroll_x);
+	perse_property_t* scroll_y = perse_CreatePropertyInteger(data->scroll_y);
+	perse_property_t* delta_x = perse_CreatePropertyInteger(dir == SB_HORZ ? delta : 0);
+	perse_property_t* delta_y = perse_CreatePropertyInteger(dir == SB_VERT ? delta : 0);
+	
+	scroll_x->next = scroll_y;
+	scroll_y->next = delta_x;
+	delta_x->next = delta_y;
+	
+	perse_property_t* p = prop(PERSE_NAME_ON_SCROLL, widget);
+	if (p && p->type != PERSE_TYPE_CALLBACK) {
+		perse_Log("ERROR WIN32:: perse_WindowProc scroll callback wrong type\n");
+	} else if (p) {
+		p->callback(widget, scroll_x);
+	}
+	
+	perse_DestroyProperty(scroll_x);
+	perse_DestroyProperty(scroll_y);
+	perse_DestroyProperty(delta_x);
+	perse_DestroyProperty(delta_y);
+	
 	ScrollWindowEx(widget->system,
 				   dir == SB_HORZ ? delta : 0,
 				   dir == SB_VERT ? delta : 0,

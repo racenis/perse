@@ -39,6 +39,7 @@ inline std::vector<Widget> Inside(std::vector<Widget> children) {
 
 typedef std::function<void()> OnClickCallback;
 typedef std::function<void()> OnSubmitCallback;
+typedef std::function<void(int, int, int, int)> OnScrollCallback;
 typedef std::function<void(bool)> OnChangeBoolCallback;
 typedef std::function<void(int)> OnChangeIntCallback;
 typedef std::function<void(std::string)> OnChangeStringCallback;
@@ -66,6 +67,7 @@ struct ArrowButtonProps {
 	Property<int> y;
 	
 	Property<Direction> dir;
+	Property<bool> enabled;
 	
 	Property<OnClickCallback> onclick;
 };
@@ -187,6 +189,7 @@ struct CheckBoxProps {
 	Property<std::string> text;
 	
 	Property<bool> selected;
+	Property<bool> enabled;
 	
 	Property<OnClickCallback> onclick;
 };
@@ -207,6 +210,7 @@ struct RadioButtonProps {
 	Property<std::string> text;
 	
 	Property<bool> selected;
+	Property<bool> enabled;
 	
 	Property<OnClickCallback> onclick;
 };
@@ -227,6 +231,7 @@ struct ComboBoxProps {
 	Property<std::string> text;
 	
 	Property<bool> editable;
+	Property<bool> enabled;
 	
 	Property<OnChangeStringCallback> onchange;
 	Property<OnSubmitCallback> onsubmit;
@@ -245,7 +250,7 @@ struct ListBoxProps {
 	Property<int> x;
 	Property<int> y;
 	
-	Property<std::vector<OnClickCallback>> onselect; // wait why a vector???
+	Property<bool> enabled;
 };
 
 struct TabGroupProps {
@@ -265,6 +270,8 @@ struct TabGroupProps {
 
 struct TabPanelProps {
 	Property<std::string> text;
+	
+	Property<OnClickCallback> onclick;
 };
 
 enum class PanelStyle {
@@ -317,6 +324,8 @@ struct ScrollPanelProps {
 	
 	Property<int> x;
 	Property<int> y;
+	
+	Property<OnScrollCallback> onscroll;
 };
 
 

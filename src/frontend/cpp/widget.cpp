@@ -200,6 +200,7 @@ static void add_prop(perse_widget* widget, perse_name_t name,
 */
 
 struct UserInfo {
+	OnScrollCallback onscroll;
 	OnClickCallback onclick;
 	OnClickCallback onsubmit;
 	
@@ -234,6 +235,7 @@ static void add_prop(perse_widget* widget, perse_name_t name,
 			p = perse_CreatePropertyCallback([](perse_widget_t* w, perse_property_t*){
 				((UserInfo*)w->user)->onclick();
 			});
+		break;
 		case PERSE_NAME_ON_SUBMIT:
 			info->onsubmit = value;
 			p = perse_CreatePropertyCallback([](perse_widget_t* w, perse_property_t*){
@@ -242,6 +244,56 @@ static void add_prop(perse_widget* widget, perse_name_t name,
 		break;
 		default:
 			perse_Log("CPP:: unknwn CALLBACK enum for OnClickCallback: %i\n", name);
+			abort();
+	}
+	
+	p->name = name;
+	perse_AddProperty(widget, p);
+}
+
+static void add_prop(perse_widget* widget, perse_name_t name,
+                     Property<OnScrollCallback> value) {
+	if (!value.set()) return;
+	
+	UserInfo* info = get_userinfo(widget);
+	
+	perse_property_t* p;
+	switch (name) {
+		case PERSE_NAME_ON_SCROLL:
+			info->onscroll = value;
+			p = perse_CreatePropertyCallback([](perse_widget_t* w, perse_property_t* v){
+				if (!v || !v->next || !v->next->next || !v->next->next->next) {
+					if (v->type != PERSE_TYPE_STRING) {
+						perse_Log("CPP:: scroll callback not enough properties for"
+						"add_prop(..., Property<OnScrollCallback>) function");
+						abort();
+					}					
+				}
+				
+				perse_property_t* scroll_x = v;
+				perse_property_t* scroll_y = v->next;
+				perse_property_t* delta_x = v->next->next;
+				perse_property_t* delta_y = v->next->next->next;
+				
+				if (scroll_x->type != PERSE_TYPE_INTEGER ||
+					scroll_y->type != PERSE_TYPE_INTEGER ||
+					delta_x->type != PERSE_TYPE_INTEGER ||
+					delta_y->type != PERSE_TYPE_INTEGER
+				) {
+					perse_Log("CPP:: property change callback got non-ineger for"
+					"add_prop(..., Property<OnScrollCallback>) function");
+					abort();
+				}
+				
+				
+				((UserInfo*)w->user)->onscroll(scroll_x->integer,
+											   scroll_y->integer,
+											   delta_x->integer,
+											   delta_y->integer);
+			});
+		break;
+		default:
+			perse_Log("CPP:: unknwn CALLBACK enum for OnScrollCallback: %i\n", name);
 			abort();
 	}
 	
@@ -295,6 +347,7 @@ Widget ArrowButton(ArrowButtonProps props) {
 		perse_AddProperty(widget, p);
 	}
 	
+	add_prop(widget, PERSE_NAME_ENABLED, props.enabled);
 	add_prop(widget, PERSE_NAME_ON_CLICK, props.onclick);
 	
 	return widget_class;
@@ -322,6 +375,7 @@ Widget TextField(TextFieldProps props) {
 	INIT_WIDGET(PERSE_WIDGET_TEXT_BOX)
 	
 	add_prop(widget, PERSE_NAME_TEXT, props.text);
+	add_prop(widget, PERSE_NAME_ENABLED, props.enabled);
 	add_prop(widget, PERSE_NAME_ON_CHANGE, props.onchange);
 	add_prop(widget, PERSE_NAME_ON_SUBMIT, props.onsubmit);
 	
@@ -332,6 +386,7 @@ Widget TextArea(TextAreaProps props) {
 	INIT_WIDGET(PERSE_WIDGET_TEXT_AREA)
 	
 	add_prop(widget, PERSE_NAME_TEXT, props.text);
+	add_prop(widget, PERSE_NAME_ENABLED, props.enabled);
 	add_prop(widget, PERSE_NAME_ON_CHANGE, props.onchange);
 	add_prop(widget, PERSE_NAME_ON_SUBMIT, props.onsubmit);
 	
@@ -350,6 +405,7 @@ Widget CheckBox(CheckBoxProps props) {
 	
 	add_prop(widget, PERSE_NAME_TEXT, props.text);
 	add_prop(widget, PERSE_NAME_SELECTED, props.selected);
+	add_prop(widget, PERSE_NAME_ENABLED, props.enabled);
 	add_prop(widget, PERSE_NAME_ON_CLICK, props.onclick);
 	
 	return widget_class;
@@ -359,6 +415,7 @@ Widget RadioButton(RadioButtonProps props) {
 	INIT_WIDGET(PERSE_WIDGET_RADIO_BUTTON)
 	
 	add_prop(widget, PERSE_NAME_TEXT, props.text);
+	add_prop(widget, PERSE_NAME_ENABLED, props.enabled);
 	add_prop(widget, PERSE_NAME_SELECTED, props.selected);
 	add_prop(widget, PERSE_NAME_ON_CLICK, props.onclick);
 	
@@ -370,6 +427,7 @@ Widget ComboBox(ComboBoxProps props) {
 	
 	add_prop(widget, PERSE_NAME_TEXT, props.text);
 	add_prop(widget, PERSE_NAME_ALLOW_EDIT, props.editable);
+	add_prop(widget, PERSE_NAME_ENABLED, props.enabled);
 	add_prop(widget, PERSE_NAME_ON_CHANGE, props.onchange);
 	add_prop(widget, PERSE_NAME_ON_SUBMIT, props.onsubmit);
 	
@@ -433,6 +491,8 @@ Widget GroupPanel(GroupPanelProps props) {
 
 Widget ScrollPanel(ScrollPanelProps props) {
 	INIT_WIDGET(PERSE_WIDGET_SCROLL_PANEL)
+	
+	add_prop(widget, PERSE_NAME_ON_SCROLL, props.onscroll);
 	
 	return widget_class;
 }
