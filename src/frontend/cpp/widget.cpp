@@ -376,6 +376,7 @@ Widget TextField(TextFieldProps props) {
 	
 	add_prop(widget, PERSE_NAME_TEXT, props.text);
 	add_prop(widget, PERSE_NAME_ENABLED, props.enabled);
+	add_prop(widget, PERSE_NAME_ALLOW_EDIT, props.editable);
 	add_prop(widget, PERSE_NAME_ON_CHANGE, props.onchange);
 	add_prop(widget, PERSE_NAME_ON_SUBMIT, props.onsubmit);
 	
@@ -387,6 +388,7 @@ Widget TextArea(TextAreaProps props) {
 	
 	add_prop(widget, PERSE_NAME_TEXT, props.text);
 	add_prop(widget, PERSE_NAME_ENABLED, props.enabled);
+	add_prop(widget, PERSE_NAME_ALLOW_EDIT, props.editable);
 	add_prop(widget, PERSE_NAME_ON_CHANGE, props.onchange);
 	add_prop(widget, PERSE_NAME_ON_SUBMIT, props.onsubmit);
 	
@@ -458,6 +460,7 @@ Widget TabPanel(TabPanelProps props) {
 	// parent tab group
 	
 	add_prop(widget, PERSE_NAME_TEXT, props.text);
+	add_prop(widget, PERSE_NAME_ON_CLICK, props.onclick);
 	
 	return widget_class;
 }

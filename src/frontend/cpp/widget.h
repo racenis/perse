@@ -128,7 +128,7 @@ struct TextFieldProps {
 	Property<std::string> hint;
 	
 	Property<bool> enabled;
-	Property<bool> readonly;
+	Property<bool> editable;
 	
 	Property<OnChangeStringCallback> onchange;
 	Property<OnSubmitCallback> onsubmit;	
@@ -151,7 +151,7 @@ struct TextAreaProps {
 	Property<std::string> hint;
 	
 	Property<bool> enabled;
-	Property<bool> readonly;
+	Property<bool> editable;
 	
 	Property<OnChangeStringCallback> onchange;
 	Property<OnSubmitCallback> onsubmit;
