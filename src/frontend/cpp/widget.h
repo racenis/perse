@@ -53,6 +53,16 @@ enum Direction {
 	DOWN
 };
 
+enum class Alignment {
+	DEFAULT,
+	LEFT,
+	RIGHT,
+	CENTER,
+	TOP,
+	MIDDLE,
+	BOTTOM
+};
+
 struct ArrowButtonProps {
 	Property<int> min_width;
 	Property<int> min_height;
@@ -169,6 +179,8 @@ struct LabelProps {
 	
 	Property<int> x;
 	Property<int> y;
+	
+	Property<Alignment> align;
 	
 	Property<std::string> text;
 };
@@ -350,6 +362,8 @@ struct AbsoluteLayoutProps {
 	
 	Property<int> x;
 	Property<int> y;
+	
+	Property<Alignment> align;
 };
 
 

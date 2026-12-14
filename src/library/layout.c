@@ -590,13 +590,19 @@ static void calculate_position(perse_widget_t* widget) {
 			int current_w = 0;
 			for (perse_widget_t* w = widget->child; w; w = w->next) {
 				int offset = widget->current_size.h - w->current_size.h;
-
-				// this centers the widget... maybe we don't want that?
-				// I think that we could expose this as an option for users
-				// to choose, like alignment (up, middle, bottom)
-				// TODO: investigate
-				if (offset != 0 && offset/2 > 0) {
-					w->position.y = offset/2;
+				
+				switch (widget->alignment) {
+					case PERSE_ALIGN_DEFAULT:
+					case PERSE_ALIGN_MIDDLE:
+						if (offset != 0 && offset/2 > 0) {
+							w->position.y = offset/2;
+						} else {
+							w->position.y = 0;
+						} break;
+					case PERSE_ALIGN_TOP:
+						w->position.y = 0; break;
+					case PERSE_ALIGN_BOTTOM:
+						w->position.y = offset; break;
 				}
 				
 				w->position.x = current_w;
@@ -608,10 +614,19 @@ static void calculate_position(perse_widget_t* widget) {
 			int current_h = 0;
 			for (perse_widget_t* w = widget->child; w; w = w->next) {
 				int offset = widget->current_size.w - w->current_size.w;
-
-				// same as for horizontal layout, but vertical
-				if (offset != 0 && offset/2 > 0) {
-					w->position.x = offset/2;
+				
+				switch (widget->alignment) {
+					case PERSE_ALIGN_DEFAULT:
+					case PERSE_ALIGN_CENTER:
+						if (offset != 0 && offset/2 > 0) {
+							w->position.x = offset/2;
+						} else {
+							w->position.x = 0;
+						} break;
+					case PERSE_ALIGN_LEFT:
+						w->position.x = 0; break;
+					case PERSE_ALIGN_RIGHT:
+						w->position.x = offset; break;
 				}
 				
 				w->position.y = current_h;

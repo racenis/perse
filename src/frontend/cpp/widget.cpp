@@ -399,6 +399,17 @@ Widget Label(LabelProps props) {
 	INIT_WIDGET(PERSE_WIDGET_LABEL)
 	add_prop(widget, PERSE_NAME_TEXT, props.text);
 	
+	if (props.align.set()) switch (props.align) {
+		case Alignment::DEFAULT:
+		case Alignment::LEFT:
+			widget->alignment = PERSE_ALIGN_LEFT; break;
+		case Alignment::CENTER:
+			widget->alignment = PERSE_ALIGN_CENTER; break;
+		case Alignment::RIGHT:
+			widget->alignment = PERSE_ALIGN_RIGHT; break;
+		default: perse_Log("CPP:: label only supports Alignment::DEFAULT/LEFT/CENTER/RIGHT\n");
+	}
+	
 	return widget_class;
 }
 
@@ -549,10 +560,34 @@ Widget AbsoluteLayout(AbsoluteLayoutProps props) {
 
 Widget HorizontalLayout(AbsoluteLayoutProps props) {
 	INIT_WIDGET(PERSE_WIDGET_HORIZONTAL_LAYOUT)
+	
+	if (props.align.set()) switch (props.align) {
+		case Alignment::DEFAULT:
+		case Alignment::TOP:
+			widget->alignment = PERSE_ALIGN_TOP; break;
+		case Alignment::MIDDLE:
+			widget->alignment = PERSE_ALIGN_MIDDLE; break;
+		case Alignment::BOTTOM:
+			widget->alignment = PERSE_ALIGN_BOTTOM; break;
+		default: perse_Log("CPP:: HorizontalLayout only supports Alignment::DEFAULT/TOP/MIDDLE/BOTTOM\n");
+	}
+	
 	return widget_class;
 }
 Widget VerticalLayout(AbsoluteLayoutProps props) {
 	INIT_WIDGET(PERSE_WIDGET_VERTICAL_LAYOUT)
+	
+	if (props.align.set()) switch (props.align) {
+		case Alignment::DEFAULT:
+		case Alignment::LEFT:
+			widget->alignment = PERSE_ALIGN_LEFT; break;
+		case Alignment::CENTER:
+			widget->alignment = PERSE_ALIGN_CENTER; break;
+		case Alignment::RIGHT:
+			widget->alignment = PERSE_ALIGN_RIGHT; break;
+		default: perse_Log("CPP:: VerticalLayout only supports Alignment::DEFAULT/LEFT/CENTER/RIGHT\n");
+	}
+	
 	return widget_class;
 }
 

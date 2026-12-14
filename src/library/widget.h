@@ -66,6 +66,16 @@ typedef struct {
 	perse_size_t min, max;
 } perse_range_t;
 
+typedef enum {
+	PERSE_ALIGN_DEFAULT = 0,
+	PERSE_ALIGN_LEFT = 1,
+	PERSE_ALIGN_CENTER = 2,
+	PERSE_ALIGN_RIGHT = 4,
+	PERSE_ALIGN_TOP = 8,
+	PERSE_ALIGN_MIDDLE = 16,
+	PERSE_ALIGN_BOTTOM = 32,
+} perse_alignment_t;
+
 typedef struct perse_widget {
 	perse_widget_type_t type;		//< type of the widget
 	
@@ -84,6 +94,8 @@ typedef struct perse_widget {
 	perse_position_t position;		//< relative position to parent
 	perse_position_t absolute;		//< relative position to window
 	perse_position_t actual_pos;	//< actual position of the widget
+	
+	perse_alignment_t alignment;	//< alignment for layouts
 	
 	char changed;					//< if needs layout recalculation
 	

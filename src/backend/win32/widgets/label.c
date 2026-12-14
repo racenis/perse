@@ -14,10 +14,21 @@ void perse_LabelCreate(perse_widget_t* widget) {
 	int position_y = widget->actual_pos.y;
 	perse_widget_t* w = parent_offset(widget, &position_x, &position_y);
 	
+	int align_flags = 0;
+	switch (widget->alignment) {
+		case PERSE_ALIGN_DEFAULT:
+		case PERSE_ALIGN_LEFT:
+			align_flags = SS_LEFT; break;
+		case PERSE_ALIGN_CENTER:
+			align_flags = SS_CENTER; break;
+		case PERSE_ALIGN_RIGHT:
+			align_flags = SS_RIGHT; break;
+	}
+	
 	HWND hwnd = CreateWindow( 
 		"STATIC",
 		text,
-		WS_CHILD | WS_VISIBLE,
+		WS_CHILD | WS_VISIBLE | align_flags,
 		position_x, position_y,
 		widget->current_size.w, widget->current_size.h,
 		w->system,
