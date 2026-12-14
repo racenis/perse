@@ -41,6 +41,12 @@ void perse_TextBoxCreate(perse_widget_t* widget) {
 	const char* text = "libperse textbox";
 	perse_prop_str(text, TEXT, widget, TEXT_BOX)
 
+	int enabled = 1;
+	perse_prop_bool(enabled, ENABLED, widget, TEXT_BOX)
+	
+	int allow_edit = 1;
+	perse_prop_bool(allow_edit, ALLOW_EDIT, widget, TEXT_BOX)
+	
 	int position_x = widget->actual_pos.x;
 	int position_y = widget->actual_pos.y;
 	perse_widget_t* w = parent_offset(widget, &position_x, &position_y);
@@ -53,6 +59,14 @@ void perse_TextBoxCreate(perse_widget_t* widget) {
 		field_flags = ES_MULTILINE | ES_AUTOVSCROLL | WS_VSCROLL | ES_WANTRETURN;
 	}
 
+	if (!enabled) {
+		field_flags |= WS_DISABLED;
+	}
+	
+	if (!allow_edit) {
+		field_flags |= ES_READONLY;
+	}
+	
 	HWND hwnd = CreateWindowEx( 
 		WS_EX_CLIENTEDGE,
 		"EDIT",
@@ -94,6 +108,12 @@ void perse_TextBoxSetProperty(perse_widget_t* widget, perse_property_t* p) {
 		if (strcmp(prev_text, p->string) != 0) {
 			SetWindowText(widget->system, p->string);
 		}
+	}
+	if (p->name == PERSE_NAME_ENABLED && p->type == PERSE_TYPE_BOOLEAN) {
+		EnableWindow(widget->system,  p->boolean);
+	}
+	if (p->name == PERSE_NAME_ALLOW_EDIT && p->type == PERSE_TYPE_BOOLEAN) {
+		SendMessage(widget->system, EM_SETREADONLY, !p->boolean, 0);
 	}
 }
 

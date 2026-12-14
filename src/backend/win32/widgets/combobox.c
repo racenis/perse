@@ -17,6 +17,9 @@ void perse_ComboBoxCreate(perse_widget_t* widget) {
 	int editable = 0;
 	perse_prop_bool(editable, ALLOW_EDIT, widget, COMBO_BOX)
 	
+	int enabled = 1;
+	perse_prop_bool(enabled, ENABLED, widget, COMBO_BOX)
+	
 	// the widget height includes the size of the dropdown menu, so
 	// we'll increase it just in case the user has incorrectly assumed
 	// that the height is of the widget itself
@@ -42,6 +45,10 @@ void perse_ComboBoxCreate(perse_widget_t* widget) {
 	
 	if (editable) {
 		SetWindowText(hwnd, text);
+	}
+	
+	if (!enabled) {
+		EnableWindow(hwnd, FALSE);
 	}
 	
 	widget->system = hwnd;
@@ -186,6 +193,13 @@ void perse_ComboBoxSetPropertyItem(perse_widget_t* widget, perse_property_t* p) 
 			
 			// system needs to be set to non-null
 			widget->system = (void*)(long long)index + 1;
+		} break;
+		case PERSE_NAME_ENABLED: {
+			if (p->type != PERSE_TYPE_BOOLEAN) {
+				perse_Log("ERROR WIN32:: COMBO_BOX property ENABLED not boolean\n");
+			} else {
+				EnableWindow(widget->system,  p->boolean);
+			}
 		} break;
 		default:
 			break;

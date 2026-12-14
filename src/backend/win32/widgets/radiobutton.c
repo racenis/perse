@@ -14,6 +14,9 @@ void perse_RadioButtonCreate(perse_widget_t* widget) {
 	int selected = 0;
 	perse_prop_bool(selected, SELECTED, widget, RADIO_BUTTON)
 	
+	int enabled = 1;
+	perse_prop_bool(enabled, ENABLED, widget, RADIO_BUTTON)
+	
 	int position_x = widget->actual_pos.x;
 	int position_y = widget->actual_pos.y;
 	perse_widget_t* w = parent_offset(widget, &position_x, &position_y);
@@ -44,6 +47,10 @@ void perse_RadioButtonCreate(perse_widget_t* widget) {
 		SendMessage(hwnd, BM_SETCHECK, BST_UNCHECKED, 0);
 	}
 	
+	if (!enabled) {
+		EnableWindow(hwnd, FALSE);
+	}
+	
 	widget->system = hwnd;
 }
 
@@ -61,6 +68,9 @@ void perse_RadioButtonSetProperty(perse_widget_t* widget, perse_property_t* p) {
 		} else {
 			SendMessage(widget->system, BM_SETCHECK, BST_UNCHECKED, 0);
 		}
+	}
+	if (p->name == PERSE_NAME_ENABLED && p->type == PERSE_TYPE_BOOLEAN) {
+		EnableWindow(widget->system,  p->boolean);
 	}
 }
 

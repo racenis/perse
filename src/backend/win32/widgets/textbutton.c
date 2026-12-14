@@ -8,8 +8,10 @@
 
 void perse_TextButtonCreate(perse_widget_t* widget) {
 	const char* text = "libperse button";
+	int enabled = 1;
 	
 	perse_prop_str(text, TEXT, widget, TEXT_BUTTON)
+	perse_prop_bool(enabled, ENABLED, widget, TEXT_BUTTON)
 	
 	int position_x = widget->actual_pos.x;
 	int position_y = widget->actual_pos.y;
@@ -31,9 +33,13 @@ void perse_TextButtonCreate(perse_widget_t* widget) {
 		perse_Log("ERROR WIN32:: TEXT_BUTTON CreateWindow failed\n");
 		return;
 	}
-
+	
 	HFONT font = (HFONT)GetStockObject(DEFAULT_GUI_FONT);
 	SendMessage(hwnd, WM_SETFONT, (WPARAM)font, TRUE);
+	
+	if (!enabled) {
+		EnableWindow(hwnd, FALSE);
+	}
 	
 	widget->system = hwnd;
 }
@@ -45,6 +51,9 @@ void perse_TextButtonDestroy(perse_widget_t* widget) {
 void perse_TextButtonSetProperty(perse_widget_t* widget, perse_property_t* p) {
 	if (p->name == PERSE_NAME_TEXT && p->type == PERSE_TYPE_STRING) {
 		SetWindowText(widget->system,  p->string);
+	}
+	if (p->name == PERSE_NAME_ENABLED && p->type == PERSE_TYPE_BOOLEAN) {
+		EnableWindow(widget->system,  p->boolean);
 	}
 }
 

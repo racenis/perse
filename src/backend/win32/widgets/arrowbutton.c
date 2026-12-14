@@ -11,6 +11,9 @@ void perse_ArrowButtonCreate(perse_widget_t* widget) {
 	int position_y = widget->actual_pos.y;
 	perse_widget_t* w = parent_offset(widget, &position_x, &position_y);
 	
+	int enabled = 1;
+	perse_prop_bool(enabled, ENABLED, widget, ARROW_BUTTON)
+	
 	HWND hwnd = CreateWindow( 
 		"BUTTON",
 		"",
@@ -31,6 +34,10 @@ void perse_ArrowButtonCreate(perse_widget_t* widget) {
 	HFONT font = (HFONT)GetStockObject(DEFAULT_GUI_FONT);
 	SendMessage(hwnd, WM_SETFONT, (WPARAM)font, TRUE);
 	
+	if (!enabled) {
+		EnableWindow(hwnd, FALSE);
+	}
+	
 	widget->system = hwnd;
 }
 
@@ -41,6 +48,9 @@ void perse_ArrowButtonDestroy(perse_widget_t* widget) {
 void perse_ArrowButtonSetProperty(perse_widget_t* widget, perse_property_t* p) {
 	if (p->name == PERSE_NAME_DIRECTION_STYLE) {
 		InvalidateRect(widget->system, NULL, TRUE);
+	}
+	if (p->name == PERSE_NAME_ENABLED && p->type == PERSE_TYPE_BOOLEAN) {
+		EnableWindow(widget->system,  p->boolean);
 	}
 }
 

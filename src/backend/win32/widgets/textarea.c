@@ -39,7 +39,13 @@ static LRESULT CALLBACK textbox_subclass_handler(HWND hwnd, UINT msg, WPARAM wPa
 
 void perse_TextAreaCreate(perse_widget_t* widget) {
 	const char* text = "libperse textarea";
-	perse_prop_str(text, TEXT, widget, TEXT_BOX)
+	perse_prop_str(text, TEXT, widget, TEXT_AREA)
+	
+	int enabled = 1;
+	perse_prop_bool(enabled, ENABLED, widget, TEXT_AREA)
+	
+	int allow_edit = 1;
+	perse_prop_bool(allow_edit, ALLOW_EDIT, widget, TEXT_AREA)
 	
 	int position_x = widget->actual_pos.x;
 	int position_y = widget->actual_pos.y;
@@ -51,6 +57,14 @@ void perse_TextAreaCreate(perse_widget_t* widget) {
 		field_flags = ES_AUTOHSCROLL;
 	} else {
 		field_flags = ES_MULTILINE | ES_AUTOVSCROLL | WS_VSCROLL | ES_WANTRETURN;
+	}
+	
+	if (!enabled) {
+		field_flags |= WS_DISABLED;
+	}
+	
+	if (!allow_edit) {
+		field_flags |= ES_READONLY;
 	}
 	
 	HWND hwnd = CreateWindowEx( 
@@ -67,7 +81,7 @@ void perse_TextAreaCreate(perse_widget_t* widget) {
 	);
 	
 	if (hwnd == NULL) {
-		perse_Log("ERROR WIN32:: TEXT_BOX CreateWindow failed\n");
+		perse_Log("ERROR WIN32:: TEXT_AREA CreateWindow failed\n");
 		return;
 	}
 
@@ -94,6 +108,12 @@ void perse_TextAreaSetProperty(perse_widget_t* widget, perse_property_t* p) {
 		if (strcmp(prev_text, p->string) != 0) {
 			SetWindowText(widget->system, p->string);
 		}
+	}
+	if (p->name == PERSE_NAME_ENABLED && p->type == PERSE_TYPE_BOOLEAN) {
+		EnableWindow(widget->system,  p->boolean);
+	}
+	if (p->name == PERSE_NAME_ALLOW_EDIT && p->type == PERSE_TYPE_BOOLEAN) {
+		SendMessage(widget->system, EM_SETREADONLY, !p->boolean, 0);
 	}
 }
 
